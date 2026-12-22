@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Sentinel Mixnet Guardian — a fail-closed guardian agent that routes every BNB Chain verification flow through the Nym mixnet, or blocks. Measured evidence from real runs, 22 Dec 2026.">
+<title>Sentinel Mixnet Guardian — fail-closed network privacy for BNB Chain agents</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23071018'/%3E%3Cpath d='M7 22 L13 10 L19 22 L25 10' fill='none' stroke='%23f0b90b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    color-scheme:dark;
+    --ink:#071018; --ink-2:#0a1622; --panel:#0d1b29; --panel-2:#102334;
+    --line:#1d3549; --line-soft:#162a3c;
+    --text:#e8f1f8; --muted:#9db4c6; --faint:#6d879c;
+    --amber:#f0b90b; --amber-soft:#3a2f08;
+    --cyan:#38d6c4; --cyan-soft:#07332f;
+    --allow:#3ddc84; --allow-soft:#07301d;
+    --block:#ff6b5e; --block-soft:#3a130f;
+    --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--ink);color:var(--text);font-family:var(--sans);line-height:1.55;
+    background-image:radial-gradient(900px 480px at 85% -10%,rgba(56,214,196,.10),transparent 60%),
+                     radial-gradient(760px 420px at -10% 6%,rgba(240,185,11,.08),transparent 60%);}
+  ::selection{background:var(--amber);color:#141000}
+  a{color:var(--cyan);text-decoration:none}
+  a:hover{text-decoration:underline}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:4px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+  code,kbd{font-family:var(--mono);font-size:.92em}
+  .mono{font-family:var(--mono)}
+
+  /* ---------- nav ---------- */
+  header.nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);
+    background:rgba(7,16,24,.86);border-bottom:1px solid var(--line-soft)}
+  .nav-in{display:flex;align-items:center;gap:18px;padding:12px 0;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.01em;color:var(--text)}
+  .brand:hover{text-decoration:none}
+  .brand svg{flex:none}
+  .brand small{display:block;font-weight:500;color:var(--faint);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase}
+  nav.links{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+  nav.links a{color:var(--muted);font-size:.9rem;padding:6px 10px;border-radius:8px}
+  nav.links a:hover{color:var(--text);background:var(--panel);text-decoration:none}
+  nav.links a.repo{color:#141000;background:var(--amber);font-weight:650}
+  nav.links a.repo:hover{background:#ffc933}
+
+  /* ---------- hero ---------- */
+  .hero{padding:64px 0 34px;display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:start}
+  .kicker{display:inline-flex;align-items:center;gap:8px;font-size:.8rem;font-weight:650;letter-spacing:.07em;
+    text-transform:uppercase;color:var(--amber);border:1px solid var(--amber-soft);background:rgba(240,185,11,.07);
+    padding:5px 12px;border-radius:999px}
+  .kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--allow);box-shadow:0 0 0 4px rgba(61,220,132,.16)}
+  h1{font-size:clamp(2.3rem,5.2vw,3.6rem);line-height:1.04;margin:20px 0 16px;letter-spacing:-.02em;font-weight:800}
+  h1 .thin{color:var(--muted);font-weight:600}
+  .lede{font-size:1.13rem;color:var(--muted);max-width:34rem;margin:0 0 14px}
+  .lede strong{color:var(--text)}
+  .lede code{white-space:nowrap}
+  .lede .blk{color:var(--block);font-weight:700}
+  .hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 8px}
+  .btn{display:inline-block;padding:11px 18px;border-radius:10px;font-weight:650;font-size:.95rem;border:1px solid var(--line)}
+  .btn.primary{background:var(--amber);border-color:var(--amber);color:#141000}
+  .btn.primary:hover{background:#ffc933;text-decoration:none}
+  .btn.ghost{color:var(--text);background:var(--panel)}
+  .btn.ghost:hover{border-color:var(--cyan);text-decoration:none}
+  .hero-note{color:var(--faint);font-size:.88rem;margin-top:10px}
+
+  /* live-run terminal card */
+  .terminal{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);
+    border-radius:var(--radius);overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  .term-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line-soft);
+    font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+  .term-head .lights{display:flex;gap:6px}
+  .term-head .lights i{width:10px;height:10px;border-radius:50%;background:#28455c;display:block}
+  .term-head .lights i:first-child{background:var(--block)}
+  .term-head .lights i:nth-child(2){background:var(--amber)}
+  .term-head .lights i:nth-child(3){background:var(--allow)}
+  .verdict-big{margin-left:auto;font-family:var(--sans);font-weight:800;letter-spacing:.08em;
+    color:var(--allow);background:var(--allow-soft);border:1px solid rgba(61,220,132,.45);
+    padding:3px 12px;border-radius:999px;font-size:.85rem}
+  .term-body{padding:18px;font-family:var(--mono);font-size:.86rem}
+  .term-body .row{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px dashed var(--line-soft)}
+  .term-body .row:last-child{border-bottom:0}
+  .term-body .k{color:var(--faint)}
+  .term-body .v{text-align:right;color:var(--text);overflow-wrap:anywhere}
+  .term-body .v .ok{color:var(--allow);font-weight:700}
+  .term-body .v .amber{color:var(--amber)}
+  .ip-swap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:4px 0 12px}
+  .ip-box{background:var(--ink-2);border:1px solid var(--line-soft);border-radius:10px;padding:10px 12px;text-align:center}
+  .ip-box .lbl{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-family:var(--sans);font-weight:650}
+  .ip-box .ip{font-size:1rem;font-weight:700;margin-top:2px}
+  .ip-box.exit{border-color:rgba(56,214,196,.5)}
+  .ip-box.exit .ip{color:var(--cyan)}
+  .ip-arrow{color:var(--amber);font-size:1.2rem}
+  .term-foot{padding:12px 16px;border-top:1px solid var(--line-soft);color:var(--faint);font-size:.8rem}
+
+  /* packet route strip */
+  .route{margin:26px 0 6px;background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);padding:18px 20px 8px}
+  .route h2{font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:0 0 4px;font-weight:700}
+  .route svg{width:100%;height:auto;display:block}
+  .route .cap{color:var(--muted);font-size:.9rem;margin:2px 0 12px}
+  .dash{stroke-dasharray:5 6;animation:flow 1.6s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-22}}
+
+  /* ---------- stat strip ---------- */
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:26px 0 8px}
+  .stat{background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);padding:16px}
+  .stat .n{font-size:1.85rem;font-weight:800;letter-spacing:-.02em;line-height:1}
+  .stat .n small{font-size:1rem;color:var(--muted);font-weight:650}
+  .stat .l{color:var(--muted);font-size:.85rem;margin-top:7px}
+  .stat.hero-stat{border-color:rgba(61,220,132,.5);background:linear-gradient(180deg,rgba(61,220,132,.09),var(--panel))}
+  .stat.hero-stat .n{color:var(--allow)}
+
+  /* ---------- sections ---------- */
+  section{padding:52px 0 6px}
+  .sec-head{max-width:44rem;margin-bottom:22px}
+  .sec-head h2{font-size:clamp(1.5rem,3vw,2rem);letter-spacing:-.015em;margin:0 0 8px;font-weight:780}
+  .sec-head p{color:var(--muted);margin:0}
+  .panel{background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);padding:22px}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+
+  /* verdict diagram */
+  .diagram{display:flex;flex-direction:column;align-items:center;gap:0;padding:8px 0 2px}
+  .node{background:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:13px 18px;text-align:center;max-width:520px;width:100%}
+  .node .t{font-weight:700}
+  .node .d{color:var(--muted);font-size:.88rem;margin-top:2px}
+  .node .d code{color:var(--cyan)}
+  .connector{width:2px;height:30px;background:linear-gradient(180deg,var(--line),var(--cyan));position:relative;flex:none}
+  .connector::after{content:"";position:absolute;left:50%;bottom:-1px;transform:translateX(-50%);
+    border:5px solid transparent;border-top:7px solid var(--cyan);border-bottom:0}
+  .gate{border-color:rgba(240,185,11,.55);background:linear-gradient(180deg,rgba(240,185,11,.08),var(--ink-2))}
+  .gate .t{color:var(--amber)}
+  .checks-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:760px}
+  .check-node{background:var(--ink-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:center}
+  .check-node .t{font-weight:700;font-size:.93rem}
+  .check-node .d{color:var(--muted);font-size:.82rem;margin-top:2px}
+  .and-badge{font-family:var(--mono);font-size:.75rem;color:var(--faint);letter-spacing:.1em;margin:2px 0}
+  .outcomes{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:760px}
+  .outcome{border-radius:12px;padding:16px;text-align:center;border:1px solid}
+  .outcome.allow{background:var(--allow-soft);border-color:rgba(61,220,132,.55)}
+  .outcome.block{background:var(--block-soft);border-color:rgba(255,107,94,.55)}
+  .outcome .big{font-size:1.5rem;font-weight:850;letter-spacing:.06em}
+  .outcome.allow .big{color:var(--allow)} .outcome.block .big{color:var(--block)}
+  .outcome .d{color:var(--muted);font-size:.87rem;margin-top:4px}
+  .outcome .d code{color:var(--text)}
+
+  /* simulator */
+  .sim h3{margin:0 0 4px;font-size:1.05rem}
+  .sim p{color:var(--muted);font-size:.92rem;margin:0 0 16px}
+  .sim label{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--line-soft);
+    border-radius:10px;margin-bottom:10px;cursor:pointer;background:var(--ink-2)}
+  .sim label:hover{border-color:var(--line)}
+  .sim input{appearance:none;width:42px;height:24px;border-radius:999px;background:#28455c;position:relative;cursor:pointer;flex:none;transition:background .18s}
+  .sim input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#dbe9f3;transition:left .18s}
+  .sim input:checked{background:var(--allow)}
+  .sim input:checked::after{left:21px}
+  .sim input.danger:checked{background:var(--block)}
+  .sim .lab-t{font-weight:650;font-size:.94rem}
+  .sim .lab-d{color:var(--faint);font-size:.82rem}
+  .sim-out{margin-top:16px;border-radius:12px;padding:16px;text-align:center;border:1px solid rgba(61,220,132,.55);background:var(--allow-soft);transition:background .2s,border-color .2s}
+  .sim-out .big{font-size:1.7rem;font-weight:850;letter-spacing:.07em;color:var(--allow)}
+  .sim-out .why{color:var(--muted);font-size:.9rem;margin-top:3px}
+  .sim-out.blocked{border-color:rgba(255,107,94,.6);background:var(--block-soft)}
+  .sim-out.blocked .big{color:var(--block)}
+
+  /* flow map */
+  .lanes{display:flex;flex-direction:column;gap:12px}
+  .lane{display:grid;grid-template-columns:170px 1fr 190px;gap:16px;align-items:center;
+    background:var(--ink-2);border:1px solid var(--line-soft);border-radius:12px;padding:14px 16px}
+  .lane .fid{font-family:var(--mono);font-weight:700;color:var(--amber)}
+  .lane .fname{font-weight:700;margin-top:1px}
+  .lane .fdesc{color:var(--muted);font-size:.88rem}
+  .lane-track{position:relative;height:34px}
+  .lane-track::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;
+    background:repeating-linear-gradient(90deg,var(--cyan) 0 7px,transparent 7px 13px);opacity:.75}
+  .hop{position:absolute;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;
+    background:var(--panel-2);border:2px solid var(--cyan);display:grid;place-items:center;
+    font-family:var(--mono);font-size:.66rem;color:var(--cyan);font-weight:700}
+  .lane .fstat{text-align:right}
+  .lane .fstat .score{font-family:var(--mono);font-weight:800;font-size:1.15rem;color:var(--allow)}
+  .lane .fstat .sub{color:var(--faint);font-size:.8rem}
+  .lane.baseline{border-style:dashed;opacity:.92}
+  .lane.baseline .fid{color:var(--faint)}
+  .lane.baseline .lane-track::before{background:repeating-linear-gradient(90deg,var(--faint) 0 4px,transparent 4px 10px);opacity:.55}
+  .lane.baseline .hop{border-color:var(--faint);color:var(--faint)}
+  .lane.baseline .fstat .score{color:var(--muted);font-size:.95rem}
+
+  /* chart */
+  .chart-wrap{overflow-x:auto}
+  .chart-wrap svg{min-width:640px;width:100%;height:auto;display:block}
+  .legend{display:flex;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:.87rem;margin-top:10px}
+  .legend .sw{display:inline-block;width:22px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:7px}
+  .legend .dia{display:inline-block;width:10px;height:10px;background:var(--amber);transform:rotate(45deg);vertical-align:-1px;margin:0 8px 0 2px}
+
+  /* tables */
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line-soft);border-radius:var(--radius);background:var(--panel)}
+  table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:680px}
+  caption{text-align:left;padding:16px 18px 4px;font-weight:750;font-size:1rem}
+  caption .cap-sub{display:block;font-weight:500;color:var(--muted);font-size:.87rem;margin-top:2px}
+  th,td{padding:11px 18px;text-align:left;border-top:1px solid var(--line-soft);vertical-align:top}
+  thead th{border-top:0;color:var(--faint);font-size:.76rem;letter-spacing:.07em;text-transform:uppercase;font-weight:700;padding-top:14px}
+  td.num,th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+  td .flow-id{font-family:var(--mono);color:var(--amber);font-weight:700}
+  .pill{display:inline-block;font-family:var(--mono);font-size:.78rem;font-weight:700;padding:2px 9px;border-radius:999px;
+    color:var(--allow);background:var(--allow-soft);border:1px solid rgba(61,220,132,.4)}
+  .pill.grey{color:var(--muted);background:var(--ink-2);border-color:var(--line)}
+  .tbl-note{color:var(--faint);font-size:.85rem;padding:12px 18px 16px;border-top:1px solid var(--line-soft)}
+
+  /* stability cards */
+  .mini h3{margin:0 0 6px;font-size:1rem}
+  .mini .big-n{font-size:2.1rem;font-weight:830;letter-spacing:-.02em;line-height:1.05}
+  .mini .big-n small{font-size:1.05rem;color:var(--muted);font-weight:650}
+  .mini p{color:var(--muted);font-size:.9rem;margin:8px 0 0}
+  .mini .bar{height:8px;border-radius:99px;background:var(--ink-2);margin-top:14px;overflow:hidden}
+  .mini .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--allow))}
+  .gw-row{display:flex;gap:8px;margin-top:14px}
+  .gw{flex:1;text-align:center;font-family:var(--mono);font-size:.78rem;padding:9px 4px;border-radius:9px;
+    background:var(--cyan-soft);border:1px solid rgba(56,214,196,.45);color:var(--cyan);font-weight:700}
+  .gw small{display:block;color:var(--muted);font-weight:500;margin-top:2px}
+
+  /* caveats */
+  .caveat{border-left:3px solid var(--amber);background:var(--panel);border-radius:0 var(--radius) var(--radius) 0;
+    padding:16px 20px;margin-bottom:12px}
+  .caveat h3{margin:0 0 4px;font-size:.99rem}
+  .caveat p{margin:0;color:var(--muted);font-size:.93rem}
+  .caveat p strong{color:var(--text)}
+
+  /* run */
+  .codebox{background:#050d15;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .codebox-head{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;
+    border-bottom:1px solid var(--line-soft);color:var(--faint);font-size:.82rem;font-family:var(--mono)}
+  .copy-btn{background:var(--panel-2);color:var(--text);border:1px solid var(--line);border-radius:8px;
+    padding:5px 12px;font:inherit;font-size:.82rem;cursor:pointer}
+  .copy-btn:hover{border-color:var(--cyan)}
+  pre{margin:0;padding:18px;overflow-x:auto;font-family:var(--mono);font-size:.9rem;line-height:1.75}
+  pre .c{color:var(--faint)} pre .p{color:var(--amber)} pre .g{color:var(--allow)}
+  .run-notes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+  .run-notes .mini{padding:16px}
+  .run-notes .mini p{margin-top:4px}
+
+  footer{margin-top:70px;border-top:1px solid var(--line-soft);padding:30px 0 44px;color:var(--faint);font-size:.9rem}
+  .foot-in{display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .foot-links{display:flex;gap:16px;flex-wrap:wrap}
+
+  @media (max-width:920px){
+    .hero{grid-template-columns:1fr;gap:30px;padding-top:44px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .stat.hero-stat{grid-column:span 2}
+    .grid-2,.grid-3,.run-notes{grid-template-columns:1fr}
+    .lane{grid-template-columns:1fr;gap:8px}
+    .lane .fstat{text-align:left}
+    .checks-row{grid-template-columns:1fr}
+    .outcomes{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .dash{animation:none}
+    *{transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="Sentinel Mixnet Guardian — home">
+      <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0d1b29" stroke="#1d3549"/><path d="M7 22 L13 10 L19 22 L25 10" fill="none" stroke="#f0b90b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Sentinel Mixnet Guardian<small>BNB Chain · Nym track</small></span>
+    </a>
+    <nav class="links" aria-label="Sections">
+      <a href="#verdict">Verdict logic</a>
+      <a href="#flows">Flow map</a>
+      <a href="#evidence">Evidence</a>
+      <a href="#caveats">Caveats</a>
+      <a href="#run">Run it</a>
+      <a class="repo" href="https://github.com/alfasurya91/sentinel-mixnet-guardian">GitHub repo</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+
+  <!-- ================= HERO ================= -->
+  <div class="hero">
+    <div>
+      <span class="kicker"><span class="dot" aria-hidden="true"></span>BNB Chain Privacy Hackathon · Nym track</span>
+      <h1>Every check goes through the mixnet.<br><span class="thin">Or it doesn't go at all.</span></h1>
+      <p class="lede">AI agents and wallet tooling phone home constantly — RPC <code>eth_call</code>s,
+        source-verification lookups, price APIs. Each one leaks your IP and timing to a third party.
+        Sentinel routes <strong>all</strong> of those checks through the Nym mixnet
+        (<code>@nymproject/mix-fetch</code>) and proves it on every run.</p>
+      <p class="lede">If the tunnel cannot be proven, the guardian <span class="blk">BLOCKs</span>.
+        There is no clearnet fallback code path for product flows.</p>
+      <div class="hero-cta">
+        <a class="btn primary" href="#run">Run the guardian</a>
+        <a class="btn ghost" href="#evidence">See the measured evidence</a>
+      </div>
+      <p class="hero-note">Read-only verification agent. No keys, no funds — it never signs or sends a transaction.</p>
+    </div>
+
+    <div class="terminal" aria-label="Latest live run, 22 December 2026">
+      <div class="term-head">
+        <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>npm run demo — live run · 22 Dec 2026</span>
+        <span class="verdict-big">ALLOW</span>
+      </div>
+      <div class="term-body">
+        <div class="ip-swap">
+          <div class="ip-box"><div class="lbl">Clearnet baseline</div><div class="ip">104.29.194.191</div></div>
+          <div class="ip-arrow" aria-hidden="true">→</div>
+          <div class="ip-box exit"><div class="lbl">Mixnet exit</div><div class="ip">85.17.239.176</div></div>
+        </div>
+        <div class="row"><span class="k">tunnel proof</span><span class="v"><span class="ok">proven</span> · exit ≠ baseline</span></div>
+        <div class="row"><span class="k">F2 eth_call</span><span class="v">name() = <span class="amber">"Agent Ape Club"</span> · 5,873 ms</span></div>
+        <div class="row"><span class="k">F3 Sourcify</span><span class="v"><span class="ok">exact_match</span> · 7,159 ms</span></div>
+        <div class="row"><span class="k">F4 price</span><span class="v">WBNB <span class="amber">$445.29</span> · 5,637 ms</span></div>
+        <div class="row"><span class="k">productClearnet</span><span class="v"><span class="ok">0</span> requests</span></div>
+        <div class="row"><span class="k">watch target</span><span class="v" title="0x31da612e74db1751f0B474b4607493B4fa4d9bd5">0x31da…9bd5</span></div>
+      </div>
+      <div class="term-foot">Cold first-request latencies shown — warm requests run ~0.6–1.1 s (see latency chart). Source: <span class="mono">evidence/routing-report.md</span> + <span class="mono">evidence/last-run.json</span>.</div>
+    </div>
+  </div>
+
+  <!-- packet route -->
+  <div class="route">
+    <h2>How a check travels</h2>
+    <svg viewBox="0 0 1040 150" role="img" aria-label="Diagram: the agent sends each check through three mixnet hops to the destination, which only sees the exit IP. The clearnet baseline is a separate, labelled echo used only for proof.">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#38d6c4"/>
+        </marker>
+      </defs>
+      <!-- main path -->
+      <line class="dash" x1="150" y1="62" x2="872" y2="62" stroke="#38d6c4" stroke-width="2.5" marker-end="url(#arr)"/>
+      <!-- baseline path -->
+      <path d="M86 96 C 300 138, 740 138, 946 96" fill="none" stroke="#6d879c" stroke-width="1.6" stroke-dasharray="3 6"/>
+      <g font-family="system-ui,sans-serif" text-anchor="middle">
+        <rect x="18" y="34" width="136" height="56" rx="12" fill="#0a1622" stroke="#f0b90b" stroke-width="1.6"/>
+        <text x="86" y="58" fill="#e8f1f8" font-size="15" font-weight="700">Your agent</text>
+        <text x="86" y="78" fill="#9db4c6" font-size="11.5">wallet · bot · tooling</text>
+
+        <circle cx="300" cy="62" r="27" fill="#0d1b29" stroke="#38d6c4" stroke-width="2"/>
+        <text x="300" y="59" fill="#38d6c4" font-size="12" font-weight="700" font-family="ui-monospace,monospace">hop 1</text>
+        <text x="300" y="74" fill="#9db4c6" font-size="10.5">entry gateway</text>
+        <circle cx="505" cy="62" r="27" fill="#0d1b29" stroke="#38d6c4" stroke-width="2"/>
+        <text x="505" y="59" fill="#38d6c4" font-size="12" font-weight="700" font-family="ui-monospace,monospace">hop 2</text>
+        <text x="505" y="74" fill="#9db4c6" font-size="10.5">mix node</text>
+        <circle cx="710" cy="62" r="27" fill="#0d1b29" stroke="#38d6c4" stroke-width="2"/>
+        <text x="710" y="59" fill="#38d6c4" font-size="12" font-weight="700" font-family="ui-monospace,monospace">hop 3</text>
+        <text x="710" y="74" fill="#9db4c6" font-size="10.5">exit (IPR)</text>
+
+        <rect x="876" y="34" width="146" height="56" rx="12" fill="#0a1622" stroke="#1d3549" stroke-width="1.6"/>
+        <text x="949" y="58" fill="#e8f1f8" font-size="15" font-weight="700">Destination</text>
+        <text x="949" y="78" fill="#9db4c6" font-size="11.5">sees exit IP only</text>
+
+        <text x="520" y="140" fill="#6d879c" font-size="12">labelled baseline echo (clearnet) — used only to prove the exit IP differs</text>
+      </g>
+    </svg>
+    <p class="cap">The only clearnet request in the codebase is that labelled baseline echo. Every attempt is logged with its transport, and the routing report asserts <code>productClearnetRequests: 0</code>.</p>
+  </div>
+
+  <!-- headline stats -->
+  <div class="stats" aria-label="Headline measured results">
+    <div class="stat hero-stat"><div class="n">0</div><div class="l">product clearnet requests — in every run, including failures</div></div>
+    <div class="stat"><div class="n">5<small>/5</small></div><div class="l">mixnet success on each of F1–F4 in the 22 Dec spike</div></div>
+    <div class="stat"><div class="n">20<small>/20</small></div><div class="l">stability requests · p50 0.90 s · p95 9.11 s</div></div>
+    <div class="stat"><div class="n">3<small>/3</small></div><div class="l">cold pipelines across 3 allowlisted gateways</div></div>
+    <div class="stat"><div class="n">3<small>/3</small></div><div class="l"><code>eth_call</code> results byte-identical to clearnet</div></div>
+  </div>
+
+  <!-- ================= VERDICT ================= -->
+  <section id="verdict">
+    <div class="sec-head">
+      <h2>Fail-closed verdict logic</h2>
+      <p>ALLOW is earned, never assumed. One failed condition — including a proof timeout — and the
+        guardian blocks instead of leaking. Try flipping the switches: that is exactly the logic in
+        <code>src/agent.mjs</code>.</p>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <div class="diagram" role="img" aria-label="Verdict flow: baseline echo, tunnel setup, mixnet proof, then three checks must all pass for ALLOW; anything else is BLOCK.">
+          <div class="node"><div class="t">Baseline echo <span class="mono" style="color:var(--faint)">(clearnet, labelled)</span></div>
+            <div class="d">records IP<sub>A</sub> — the one clearnet request, for proof only</div></div>
+          <div class="connector"></div>
+          <div class="node"><div class="t">Mixnet tunnel setup</div>
+            <div class="d">3-gateway allowlist · rotation · setup-timeout race</div></div>
+          <div class="connector"></div>
+          <div class="node gate"><div class="t">Tunnel proof</div>
+            <div class="d">mixnet echo returns IP<sub>B</sub> — proven only if <code>IP_B ≠ IP_A</code></div></div>
+          <div class="connector"></div>
+          <div class="checks-row">
+            <div class="check-node"><div class="t">F2 · eth_call</div><div class="d">BSC RPC via mixnet</div></div>
+            <div class="check-node"><div class="t">F3 · Sourcify</div><div class="d"><code>exact_match</code> required</div></div>
+            <div class="check-node"><div class="t">F4 · price</div><div class="d">WBNB/USDT via mixnet</div></div>
+          </div>
+          <div class="and-badge">— ALL MUST PASS · productClearnet = 0 —</div>
+          <div class="outcomes">
+            <div class="outcome allow"><div class="big">ALLOW</div>
+              <div class="d">proof holds + all checks pass<br><code>guard</code> exits 0</div></div>
+            <div class="outcome block"><div class="big">BLOCK</div>
+              <div class="d">anything else — no clearnet retry,<br>ever</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel sim">
+        <h3>Try the verdict</h3>
+        <p>Same three conditions the agent evaluates. Break any one and watch it fail closed.</p>
+        <label>
+          <input type="checkbox" id="sim-proof" checked>
+          <span><span class="lab-t">Tunnel proof holds</span><br>
+          <span class="lab-d">mixnet exit IP ≠ clearnet baseline IP</span></span>
+        </label>
+        <label>
+          <input type="checkbox" id="sim-checks" checked>
+          <span><span class="lab-t">All guardian checks pass</span><br>
+          <span class="lab-d">F2 eth_call · F3 exact_match · F4 price</span></span>
+        </label>
+        <label>
+          <input type="checkbox" id="sim-leak" class="danger">
+          <span><span class="lab-t">A product flow used clearnet</span><br>
+          <span class="lab-d">productClearnet &gt; 0 — bypass detected</span></span>
+        </label>
+        <div class="sim-out" id="sim-out" role="status" aria-live="polite">
+          <div class="big" id="sim-big">ALLOW</div>
+          <div class="why" id="sim-why">Proof holds, checks pass, productClearnet = 0.</div>
+        </div>
+        <p style="margin-top:16px">Verified in the spike fail-closed A/B/C: pre-proof block, dead-endpoint
+          block with <strong style="color:var(--text)">no clearnet retry</strong>, and recovery after a
+          block — <code>productClearnet: 0</code> throughout. 7 offline tests pin these invariants
+          (<code>npm test</code>).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FLOW MAP ================= -->
+  <section id="flows">
+    <div class="sec-head">
+      <h2>Flow map — 4/4 product flows via mixnet</h2>
+      <p>Every outbound verification flow an agent makes, forced through
+        <code>guardedFetch</code> (fail-closed). Success counts are from the 22 Dec 2026 spike,
+        five attempts per flow.</p>
+    </div>
+    <div class="lanes">
+      <div class="lane baseline">
+        <div><div class="fid">BASELINE</div><div class="fname">Echo IP (clearnet)</div></div>
+        <div>
+          <div class="lane-track" aria-hidden="true"><span class="hop" style="left:50%">IP<sub>A</sub></span></div>
+          <div class="fdesc">Explicitly labelled. Exists only so the proof can show the mixnet exit differs. Not a product flow.</div>
+        </div>
+        <div class="fstat"><div class="score">1 request</div><div class="sub">labelled · logged</div></div>
+      </div>
+      <div class="lane">
+        <div><div class="fid">F1</div><div class="fname">Echo IP — tunnel proof</div></div>
+        <div>
+          <div class="lane-track" aria-hidden="true"><span class="hop" style="left:18%">1</span><span class="hop" style="left:50%">2</span><span class="hop" style="left:82%">3</span></div>
+          <div class="fdesc">Same echo through the tunnel. ALLOW is impossible until the exit IP is proven different.</div>
+        </div>
+        <div class="fstat"><div class="score">5/5</div><div class="sub">p50 954 ms</div></div>
+      </div>
+      <div class="lane">
+        <div><div class="fid">F2</div><div class="fname">BSC RPC eth_call</div></div>
+        <div>
+          <div class="lane-track" aria-hidden="true"><span class="hop" style="left:18%">1</span><span class="hop" style="left:50%">2</span><span class="hop" style="left:82%">3</span></div>
+          <div class="fdesc"><code>name()</code> on the watch target via mixnet — live run returned “Agent Ape Club”, byte-identical to clearnet 3/3 in cold pipelines.</div>
+        </div>
+        <div class="fstat"><div class="score">5/5</div><div class="sub">p50 670 ms</div></div>
+      </div>
+      <div class="lane">
+        <div><div class="fid">F3</div><div class="fname">Sourcify verification</div></div>
+        <div>
+          <div class="lane-track" aria-hidden="true"><span class="hop" style="left:18%">1</span><span class="hop" style="left:50%">2</span><span class="hop" style="left:82%">3</span></div>
+          <div class="fdesc">Source-verification lookup via mixnet; the check passes only on <code>exact_match</code>.</div>
+        </div>
+        <div class="fstat"><div class="score">5/5</div><div class="sub">p50 901 ms</div></div>
+      </div>
+      <div class="lane">
+        <div><div class="fid">F4</div><div class="fname">WBNB/USDT price</div></div>
+        <div>
+          <div class="lane-track" aria-hidden="true"><span class="hop" style="left:18%">1</span><span class="hop" style="left:50%">2</span><span class="hop" style="left:82%">3</span></div>
+          <div class="fdesc">DexScreener via mixnet (CoinGecko fallback, also via mixnet) — live run: $445.29.</div>
+        </div>
+        <div class="fstat"><div class="score">5/5</div><div class="sub">p50 789 ms</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= EVIDENCE ================= -->
+  <section id="evidence">
+    <div class="sec-head">
+      <h2>Measured latency — warm is fast, cold is honest</h2>
+      <p>Spike of 22 Dec 2026, five mixnet attempts per flow. Bars are p50 (warm); amber diamonds are
+        p95 — the slow first request to a new destination. Log scale, because both numbers deserve
+        to be visible at once.</p>
+    </div>
+    <div class="panel">
+      <div class="chart-wrap">
+      <svg viewBox="0 0 920 292" role="img" aria-label="Latency chart, log scale in milliseconds. F1 echo p50 954, p95 1128. F2 eth_call p50 670, p95 7488. F3 Sourcify p50 901, p95 13008. F4 price p50 789, p95 9114.">
+        <!-- gridlines: 500,1000,2000,4000,8000,14000 ms on log scale x=190..850 -->
+        <g stroke="#162a3c" stroke-width="1">
+          <line x1="190" y1="18" x2="190" y2="238"/><line x1="327" y1="18" x2="327" y2="238"/>
+          <line x1="465" y1="18" x2="465" y2="238"/><line x1="602" y1="18" x2="602" y2="238"/>
+          <line x1="739" y1="18" x2="739" y2="238"/><line x1="850" y1="18" x2="850" y2="238"/>
+        </g>
+        <g font-family="ui-monospace,monospace" font-size="12" fill="#6d879c" text-anchor="middle">
+          <text x="190" y="258">500</text><text x="327" y="258">1,000</text><text x="465" y="258">2,000</text>
+          <text x="602" y="258">4,000</text><text x="739" y="258">8,000</text><text x="850" y="258">14,000</text>
+          <text x="520" y="282" fill="#9db4c6">latency, ms (log scale)</text>
+        </g>
+        <!-- F1: p50 954 -> w128, p95 1128 -> x351 -->
+        <g font-family="system-ui,sans-serif">
+          <text x="178" y="52" text-anchor="end" fill="#e8f1f8" font-size="14" font-weight="700">F1 echo</text>
+          <rect x="190" y="34" width="128" height="26" rx="6" fill="#38d6c4"/>
+          <path d="M351 37 L361 47 L351 57 L341 47 Z" fill="#f0b90b"/>
+          <text x="372" y="52" fill="#9db4c6" font-size="13" font-family="ui-monospace,monospace">p50 954 · p95 1,128</text>
+          <!-- F2: p50 670 -> w58, p95 7488 -> x726 -->
+          <text x="178" y="106" text-anchor="end" fill="#e8f1f8" font-size="14" font-weight="700">F2 eth_call</text>
+          <rect x="190" y="88" width="58" height="26" rx="6" fill="#38d6c4"/>
+          <path d="M726 91 L736 101 L726 111 L716 101 Z" fill="#f0b90b"/>
+          <text x="710" y="106" text-anchor="end" fill="#9db4c6" font-size="13" font-family="ui-monospace,monospace">p50 670 · p95 7,488</text>
+          <!-- F3: p50 901 -> w117, p95 13008 -> x835 -->
+          <text x="178" y="160" text-anchor="end" fill="#e8f1f8" font-size="14" font-weight="700">F3 Sourcify</text>
+          <rect x="190" y="142" width="117" height="26" rx="6" fill="#38d6c4"/>
+          <path d="M835 145 L845 155 L835 165 L825 155 Z" fill="#f0b90b"/>
+          <text x="818" y="160" text-anchor="end" fill="#9db4c6" font-size="13" font-family="ui-monospace,monospace">p50 901 · p95 13,008</text>
+          <!-- F4: p50 789 -> w90, p95 9114 -> x765 -->
+          <text x="178" y="214" text-anchor="end" fill="#e8f1f8" font-size="14" font-weight="700">F4 price</text>
+          <rect x="190" y="196" width="90" height="26" rx="6" fill="#38d6c4"/>
+          <path d="M765 199 L775 209 L765 219 L755 209 Z" fill="#f0b90b"/>
+          <text x="748" y="214" text-anchor="end" fill="#9db4c6" font-size="13" font-family="ui-monospace,monospace">p50 789 · p95 9,114</text>
+        </g>
+      </svg>
+      </div>
+      <div class="legend">
+        <span><span class="sw" style="background:#38d6c4"></span>p50 — warm request</span>
+        <span><span class="dia"></span>p95 — cold first request to a destination</span>
+        <span>Clearnet baselines for reference: 904 / 546 / 714 / 1,003 ms</span>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-top:16px">
+      <div class="panel mini">
+        <h3>Stability run</h3>
+        <div class="big-n">20<small>/20</small></div>
+        <p>Consecutive mixnet requests succeeded. p50 <strong style="color:var(--text)">0.90 s</strong>,
+          p95 <strong style="color:var(--text)">9.11 s</strong>; tunnel setup 12,302 ms.</p>
+        <div class="bar" aria-hidden="true"><i style="width:100%"></i></div>
+      </div>
+      <div class="panel mini">
+        <h3>Cold pipeline, 3 gateways</h3>
+        <div class="big-n">3<small>/3</small></div>
+        <p>Full cold pipeline per allowlisted gateway — exit IP differed from clearnet every time,
+          <code>eth_call</code> byte-identical 3/3.</p>
+        <div class="gw-row" aria-hidden="true">
+          <div class="gw">GW 1<small>ok · ip ≠</small></div>
+          <div class="gw">GW 2<small>ok · ip ≠</small></div>
+          <div class="gw">GW 3<small>ok · ip ≠</small></div>
+        </div>
+      </div>
+      <div class="panel mini">
+        <h3>Fail-closed A/B/C</h3>
+        <div class="big-n">pass</div>
+        <p>Pre-proof block · dead-endpoint block with no clearnet retry · recovery after block.
+          <code>productClearnet: 0</code> in all three.</p>
+        <div class="bar" aria-hidden="true"><i style="width:100%"></i></div>
+      </div>
+    </div>
+
+    <!-- routing report tables -->
+    <div class="tbl-wrap" style="margin-top:16px">
+      <table>
+        <caption>Routing report — spike, 22 Dec 2026
+          <span class="cap-sub">Generated from real run logs (<span class="mono">evidence/routing-report-v0.md</span>). Transport for every product flow: mixnet via guardedFetch, fail-closed.</span>
+        </caption>
+        <thead>
+          <tr><th>Flow</th><th>Mixnet success</th><th class="num">min</th><th class="num">p50</th><th class="num">p95</th><th class="num">max</th><th class="num">Clearnet baseline</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="flow-id">F1</span> echo</td><td><span class="pill">5/5</span></td><td class="num">855</td><td class="num">954</td><td class="num">1,128</td><td class="num">1,128</td><td class="num">904 ms</td></tr>
+          <tr><td><span class="flow-id">F2</span> eth_call</td><td><span class="pill">5/5</span></td><td class="num">643</td><td class="num">670</td><td class="num">7,488</td><td class="num">7,488</td><td class="num">546 ms</td></tr>
+          <tr><td><span class="flow-id">F3</span> Sourcify</td><td><span class="pill">5/5</span></td><td class="num">585</td><td class="num">901</td><td class="num">13,008</td><td class="num">13,008</td><td class="num">714 ms</td></tr>
+          <tr><td><span class="flow-id">F4</span> price</td><td><span class="pill">5/5</span></td><td class="num">749</td><td class="num">789</td><td class="num">9,114</td><td class="num">9,114</td><td class="num">1,003 ms</td></tr>
+        </tbody>
+      </table>
+      <div class="tbl-note">Latencies in ms, n=5 per flow. Warm p50 is comparable to the clearnet baseline; the p95 tail is the cold first request to each destination.</div>
+    </div>
+
+    <div class="tbl-wrap" style="margin-top:16px">
+      <table>
+        <caption>Routing report — latest live run, 22 Dec 2026 · verdict ALLOW
+          <span class="cap-sub">Tunnel proof: baseline <span class="mono">104.29.194.191</span> → mixnet exit <span class="mono">85.17.239.176</span>. Coverage 4/4 flows via mixnet, product clearnet 0, bypass detected: false. (<span class="mono">evidence/routing-report.md</span>)</span>
+        </caption>
+        <thead>
+          <tr><th>Flow</th><th>Result</th><th class="num">Latency</th><th>Blocked</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="flow-id">F1</span> echo proof</td><td>exit IP proven ≠ baseline</td><td class="num">5,755 ms</td><td><span class="pill grey">0</span></td></tr>
+          <tr><td><span class="flow-id">F2</span> eth_call</td><td>name() = “Agent Ape Club”</td><td class="num">5,873 ms</td><td><span class="pill grey">0</span></td></tr>
+          <tr><td><span class="flow-id">F3</span> Sourcify</td><td>exact_match</td><td class="num">7,159 ms</td><td><span class="pill grey">0</span></td></tr>
+          <tr><td><span class="flow-id">F4</span> price</td><td>WBNB $445.29</td><td class="num">5,637 ms</td><td><span class="pill grey">0</span></td></tr>
+        </tbody>
+      </table>
+      <div class="tbl-note">Single cold run (n=1 per flow) — these are first-request latencies, not the warm p50s above.</div>
+    </div>
+  </section>
+
+  <!-- ================= CAVEATS ================= -->
+  <section id="caveats">
+    <div class="sec-head">
+      <h2>Honest caveats</h2>
+      <p>What this does not claim matters as much as what it proves.</p>
+    </div>
+    <div class="caveat">
+      <h3>Entry gateway is pinned per session</h3>
+      <p>One gateway from a 3-gateway allowlist, with rotation. <strong>That gateway sees our IP and
+        timing</strong>; destinations see the exit IPR IP. Rotation plus a setup-timeout fail-closed
+        mitigates pinning — we don't claim zero pinning.</p>
+    </div>
+    <div class="caveat">
+      <h3>First request per destination is slow</h3>
+      <p><strong>6–13 s measured</strong> cold; warm requests ~0.6–1.1 s, comparable to the clearnet
+        baseline. Budget for the cold path in any wallet hook.</p>
+    </div>
+    <div class="caveat">
+      <h3>Proof can time out</h3>
+      <p>1 of 6 in the spike rerun. The agent <strong>BLOCKs and retries the tunnel</strong> — by
+        design, it never falls back to clearnet to “just get the answer”.</p>
+    </div>
+    <div class="caveat">
+      <h3>Read-only, by design</h3>
+      <p>The guardian never signs or sends transactions. <code>guard</code> mode (exit 0 only on
+        ALLOW) is the integration point for a wallet or agent hook. mix-fetch does not support
+        cookies/credentials; these flows need none.</p>
+    </div>
+  </section>
+
+  <!-- ================= RUN ================= -->
+  <section id="run">
+    <div class="sec-head">
+      <h2>Run it yourself</h2>
+      <p>Node ≥ 22. No keys, no funds, read-only. The demo builds the tunnel, proves the exit IP,
+        runs all guardian checks, and writes a routing report from the real run log.</p>
+    </div>
+    <div class="codebox">
+      <div class="codebox-head"><span>terminal</span>
+        <button class="copy-btn" id="copy-btn" type="button">Copy commands</button></div>
+      <pre id="run-code"><span class="c"># clone and install</span>
+git clone https://github.com/alfasurya91/sentinel-mixnet-guardian
+<span class="p">cd</span> sentinel-mixnet-guardian
+npm install
+
+<span class="c"># 7 offline tests: fail-closed invariants, verdict, report</span>
+npm test
+
+<span class="c"># live: tunnel + proof + guardian checks + routing report</span>
+npm run demo
+
+<span class="c"># same, but exit 0 only on ALLOW (wallet-hook friendly)</span>
+npm run guard   <span class="g"># → ALLOW / BLOCK</span></pre>
+    </div>
+    <div class="run-notes">
+      <div class="panel mini"><h3>Point it at your contract</h3>
+        <p><code>WATCH_TARGET=0x… BSC_RPC_URL=https://… npm run demo</code> overrides the default BSC watch target.</p></div>
+      <div class="panel mini"><h3>Hook it into a wallet</h3>
+        <p>Gate any sensitive action on <code>npm run guard</code> exiting 0. Non-zero means BLOCK — do not proceed.</p></div>
+      <div class="panel mini"><h3>Audit the evidence</h3>
+        <p>Reports in <code>evidence/</code> are generated from real run logs, never hand-written numbers.</p></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div>Sentinel Mixnet Guardian · BNB Chain Privacy Hackathon, Nym track<br>
+      <span style="color:var(--faint)">Fail-closed network privacy for wallets, apps and agents · MIT</span></div>
+    <div class="foot-links">
+      <a href="https://github.com/alfasurya91/sentinel-mixnet-guardian">GitHub repo</a>
+      <a href="https://github.com/alfasurya91/sentinel-mixnet-guardian/blob/main/evidence/routing-report.md">Routing report</a>
+      <a href="https://github.com/alfasurya91/sentinel-mixnet-guardian/blob/main/README.md">README</a>
+      <a href="#top">Back to top</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Verdict simulator — mirrors the agent's ALLOW rule:
+  // ALLOW only if proof holds AND all checks pass AND productClearnet = 0.
+  (function () {
+    var proof = document.getElementById('sim-proof');
+    var checks = document.getElementById('sim-checks');
+    var leak = document.getElementById('sim-leak');
+    var out = document.getElementById('sim-out');
+    var big = document.getElementById('sim-big');
+    var why = document.getElementById('sim-why');
+    function render() {
+      var reasons = [];
+      if (!proof.checked) reasons.push('tunnel proof does not hold');
+      if (!checks.checked) reasons.push('a guardian check failed');
+      if (leak.checked) reasons.push('productClearnet > 0 (bypass)');
+      if (reasons.length === 0) {
+        out.classList.remove('blocked');
+        big.textContent = 'ALLOW';
+        why.textContent = 'Proof holds, checks pass, productClearnet = 0.';
+      } else {
+        out.classList.add('blocked');
+        big.textContent = 'BLOCK';
+        why.textContent = 'Blocked: ' + reasons.join(' · ') + '. No clearnet fallback.';
+      }
+    }
+    [proof, checks, leak].forEach(function (el) { el.addEventListener('change', render); });
+    render();
+  })();
+
+  // Copy run commands (plain text, comments stripped of markup).
+  (function () {
+    var btn = document.getElementById('copy-btn');
+    var code = document.getElementById('run-code');
+    btn.addEventListener('click', function () {
+      var text = code.innerText;
+      function done() {
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = 'Copy commands'; }, 1800);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { btn.textContent = 'Select & copy manually'; });
+      } else {
+        btn.textContent = 'Select & copy manually';
+      }
+    });
+  })();
+</script>
+</body>
+</html>

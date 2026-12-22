@@ -1,0 +1,234 @@
+{
+  "kind": "routing-report-v0",
+  "generatedAt": "2026-12-22T04:28:09.239Z",
+  "sources": {
+    "flows": "day2-flows.json",
+    "stability": "day2-stability.json",
+    "failclosed": "day2-failclosed.json",
+    "baseline": "day2-baseline-clearnet.json",
+    "pipelines": [
+      "day2-pipeline-65J9UgWSxR9W3dx8nfK7HPdP4jDtKxZLAW78uv2q8sbZ.json",
+      "day2-pipeline-9Lf7mj1iHMiV72anBpJEkEaTkXLKJeHC9Ex9fV5ZJu81.json",
+      "day2-pipeline-A66AJnqH9tDNm5BMsWP9aEGFowcMZB6aRgsU4jH37DRK.json"
+    ]
+  },
+  "flows": {
+    "F1-echo": {
+      "transport": "mixnet (guardedFetch, fail-closed)",
+      "mixnetLatencyMs": {
+        "n": 5,
+        "min": 855,
+        "p50": 954,
+        "p95": 1128,
+        "max": 1128
+      },
+      "mixnetSuccess": "5/5",
+      "baselineClearnet": {
+        "ok": true,
+        "ms": 904,
+        "status": 200,
+        "error": null
+      }
+    },
+    "F2-eth_call": {
+      "transport": "mixnet (guardedFetch, fail-closed)",
+      "mixnetLatencyMs": {
+        "n": 5,
+        "min": 643,
+        "p50": 670,
+        "p95": 7488,
+        "max": 7488
+      },
+      "mixnetSuccess": "5/5",
+      "baselineClearnet": {
+        "ok": true,
+        "ms": 546,
+        "status": 200,
+        "error": null
+      }
+    },
+    "F3-sourcify": {
+      "transport": "mixnet (guardedFetch, fail-closed)",
+      "mixnetLatencyMs": {
+        "n": 5,
+        "min": 585,
+        "p50": 901,
+        "p95": 13008,
+        "max": 13008
+      },
+      "mixnetSuccess": "5/5",
+      "baselineClearnet": {
+        "ok": true,
+        "ms": 714,
+        "status": 200,
+        "error": null
+      }
+    },
+    "F4-price": {
+      "transport": "mixnet (guardedFetch, fail-closed)",
+      "mixnetLatencyMs": {
+        "n": 5,
+        "min": 749,
+        "p50": 789,
+        "p95": 9114,
+        "max": 9114
+      },
+      "mixnetSuccess": "5/5",
+      "baselineClearnet": {
+        "ok": true,
+        "ms": 1003,
+        "status": 200,
+        "error": null
+      }
+    }
+  },
+  "failClosed": {
+    "tests": [
+      {
+        "id": "A-preproof-block",
+        "blocked": true,
+        "error": "Error: BLOCK F3-sourcify-preproof: tunnel not proven",
+        "countsAfter": {
+          "mixnet": 0,
+          "baselineClearnet": 0,
+          "productClearnet": 0,
+          "blocked": 1
+        }
+      },
+      {
+        "id": "B-dead-endpoint-block",
+        "blocked": true,
+        "error": "Error: BLOCK F3-dead-endpoint: mixnet request failed (Error: DNS error: no A, AAAA, or CNAME records for sentinel-dead-endpoint.invalid) — no clearnet retry",
+        "countsBefore": {
+          "mixnet": 1,
+          "baselineClearnet": 1,
+          "productClearnet": 0,
+          "blocked": 1
+        },
+        "countsAfter": {
+          "mixnet": 2,
+          "baselineClearnet": 1,
+          "productClearnet": 0,
+          "blocked": 1
+        }
+      },
+      {
+        "id": "C-real-flow-after-block",
+        "ok": true,
+        "ms": 4625,
+        "status": 200,
+        "countsAfter": {
+          "mixnet": 3,
+          "baselineClearnet": 1,
+          "productClearnet": 0,
+          "blocked": 1
+        }
+      }
+    ],
+    "counts": {
+      "mixnet": 3,
+      "baselineClearnet": 1,
+      "productClearnet": 0,
+      "blocked": 1
+    },
+    "setupOk": true
+  },
+  "stability": {
+    "success": 20,
+    "total": 20,
+    "setupMs": 12302
+  },
+  "pipelines": [
+    {
+      "file": "day2-pipeline-65J9UgWSxR9W3dx8nfK7HPdP4jDtKxZLAW78uv2q8sbZ.json",
+      "gateway": "nym-exit.nl-4.silentriver.foo",
+      "setupMs": 12203,
+      "pipelineOk": true,
+      "ipDiffers": true,
+      "ethCallByteIdentical": true,
+      "mixnetExitIp": "203.96.177.107",
+      "clearnetBaselineIp": "104.29.194.190"
+    },
+    {
+      "file": "day2-pipeline-9Lf7mj1iHMiV72anBpJEkEaTkXLKJeHC9Ex9fV5ZJu81.json",
+      "gateway": "nym-exit.ro-2.silentriver.foo",
+      "setupMs": 13037,
+      "pipelineOk": true,
+      "ipDiffers": true,
+      "ethCallByteIdentical": true,
+      "mixnetExitIp": "103.97.91.245",
+      "clearnetBaselineIp": "104.29.197.140"
+    },
+    {
+      "file": "day2-pipeline-A66AJnqH9tDNm5BMsWP9aEGFowcMZB6aRgsU4jH37DRK.json",
+      "gateway": "node-10.privacymeow.fyi",
+      "setupMs": 11135,
+      "pipelineOk": true,
+      "ipDiffers": true,
+      "ethCallByteIdentical": true,
+      "mixnetExitIp": "167.254.242.198",
+      "clearnetBaselineIp": "104.29.200.165"
+    }
+  ],
+  "flowsRun": {
+    "gateway": "nym-exit.nl-4.silentriver.foo",
+    "setupMs": 12661,
+    "setupOk": true,
+    "mixnetExitIp": null,
+    "clearnetBaselineIp": "104.29.192.132",
+    "steps": [
+      {
+        "label": "baseline-echo",
+        "ok": true,
+        "ms": 1107,
+        "status": 200
+      },
+      {
+        "label": "mix-echo-proof",
+        "ms": 24018
+      },
+      {
+        "label": "mix-sourcify-1",
+        "ok": false
+      },
+      {
+        "label": "mix-sourcify-2",
+        "ok": false
+      },
+      {
+        "label": "mix-sourcify-3",
+        "ok": false
+      },
+      {
+        "label": "mix-price-1",
+        "ok": false
+      },
+      {
+        "label": "mix-price-2",
+        "ok": false
+      },
+      {
+        "label": "mix-price-3",
+        "ok": false
+      },
+      {
+        "label": "baseline-sourcify",
+        "ok": true,
+        "ms": 569,
+        "status": 200
+      },
+      {
+        "label": "baseline-price",
+        "ok": true,
+        "ms": 1202,
+        "status": 200
+      }
+    ],
+    "counts": {
+      "mixnet": 1,
+      "baselineClearnet": 3,
+      "productClearnet": 0,
+      "blocked": 6
+    }
+  }
+}

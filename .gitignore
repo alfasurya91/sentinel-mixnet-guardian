@@ -1,0 +1,5 @@
+node_modules/
+evidence/last-run.json
+video/*.mp4
+*.log
+video/frames/
