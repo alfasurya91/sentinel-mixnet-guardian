@@ -1,40 +1,44 @@
 {
   "kind": "sentinel-routing-report",
-  "generatedAt": "2026-12-22T04:33:11.554Z",
+  "generatedAt": "2026-12-23T02:53:32.268Z",
   "verdict": "ALLOW",
   "tunnel": {
     "proven": true,
-    "clearnetBaselineIp": "104.29.194.191",
-    "mixnetExitIp": "85.17.239.176"
+    "clearnetBaselineIp": "104.29.200.238",
+    "baselineSource": "cache",
+    "mixnetExitIp": "209.200.246.179",
+    "proofs": 2
   },
   "coverage": {
-    "flowsViaMixnet": 4,
-    "flowsTotal": 4
+    "productFlowsViaMixnet": 6,
+    "productFlowsTotal": 6,
+    "flowsViaMixnet": 6,
+    "flowsTotal": 6
+  },
+  "proof": {
+    "flow": "F1-echo",
+    "attempts": 2,
+    "mixnetSuccess": 2,
+    "blocked": 0,
+    "latencyMs": {
+      "min": 812,
+      "p50": 5782,
+      "p95": 5782,
+      "max": 5782,
+      "n": 2
+    }
   },
   "flows": [
-    {
-      "flow": "F1-echo",
-      "attempts": 1,
-      "mixnetSuccess": 1,
-      "blocked": 0,
-      "latencyMs": {
-        "min": 5755,
-        "p50": 5755,
-        "p95": 5755,
-        "max": 5755,
-        "n": 1
-      }
-    },
     {
       "flow": "F2-eth_call",
       "attempts": 1,
       "mixnetSuccess": 1,
       "blocked": 0,
       "latencyMs": {
-        "min": 5873,
-        "p50": 5873,
-        "p95": 5873,
-        "max": 5873,
+        "min": 5565,
+        "p50": 5565,
+        "p95": 5565,
+        "max": 5565,
         "n": 1
       }
     },
@@ -44,10 +48,10 @@
       "mixnetSuccess": 1,
       "blocked": 0,
       "latencyMs": {
-        "min": 7159,
-        "p50": 7159,
-        "p95": 7159,
-        "max": 7159,
+        "min": 4742,
+        "p50": 4742,
+        "p95": 4742,
+        "max": 4742,
         "n": 1
       }
     },
@@ -57,23 +61,64 @@
       "mixnetSuccess": 1,
       "blocked": 0,
       "latencyMs": {
-        "min": 5637,
-        "p50": 5637,
-        "p95": 5637,
-        "max": 5637,
+        "min": 6079,
+        "p50": 6079,
+        "p95": 6079,
+        "max": 6079,
+        "n": 1
+      }
+    },
+    {
+      "flow": "F5-eth_getBalance",
+      "attempts": 1,
+      "mixnetSuccess": 1,
+      "blocked": 0,
+      "latencyMs": {
+        "min": 555,
+        "p50": 555,
+        "p95": 555,
+        "max": 555,
+        "n": 1
+      }
+    },
+    {
+      "flow": "F6-eth_getLogs",
+      "attempts": 1,
+      "mixnetSuccess": 1,
+      "blocked": 0,
+      "latencyMs": {
+        "min": 9534,
+        "p50": 9534,
+        "p95": 9534,
+        "max": 9534,
+        "n": 1
+      }
+    },
+    {
+      "flow": "F7-eth_gasPrice",
+      "attempts": 1,
+      "mixnetSuccess": 1,
+      "blocked": 0,
+      "latencyMs": {
+        "min": 789,
+        "p50": 789,
+        "p95": 789,
+        "max": 789,
         "n": 1
       }
     }
   ],
   "counts": {
-    "mixnet": 4,
-    "baselineClearnet": 1,
+    "mixnet": 8,
+    "baselineClearnet": 0,
+    "baselineCache": 1,
     "productClearnet": 0,
-    "blocked": 0
+    "blocked": 0,
+    "proofs": 2
   },
   "bypass": {
     "productClearnetRequests": 0,
     "detected": false,
-    "prevention": "fail-closed GuardedTransport: no clearnet code path for product flows"
+    "prevention": "fail-closed GuardedTransport: no clearnet code path for product flows; exit-IP proof before first flow + re-proof every 3 flows (revoke on failure)"
   }
 }

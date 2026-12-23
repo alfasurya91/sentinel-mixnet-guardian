@@ -1,0 +1,144 @@
+{
+  "verdict": "ALLOW",
+  "target": "0x31da612e74db1751f0B474b4607493B4fa4d9bd5",
+  "tunnel": {
+    "proven": true,
+    "clearnetBaselineIp": "104.29.200.238",
+    "baselineSource": "cache",
+    "mixnetExitIp": "209.200.246.179",
+    "proofs": 2
+  },
+  "checks": [
+    {
+      "id": "F2-eth_call",
+      "ok": true,
+      "detail": {
+        "ms": 5565,
+        "status": 200,
+        "contractName": "Agent Ape Club"
+      }
+    },
+    {
+      "id": "F3-sourcify",
+      "ok": true,
+      "detail": {
+        "ms": 4742,
+        "status": 200,
+        "match": "exact_match"
+      }
+    },
+    {
+      "id": "F4-price",
+      "ok": true,
+      "detail": {
+        "ms": 6079,
+        "status": 200,
+        "wbnbUsd": "451.051"
+      }
+    },
+    {
+      "id": "F5-eth_getBalance",
+      "ok": true,
+      "detail": {
+        "ms": 555,
+        "status": 200,
+        "balanceWei": "0",
+        "balanceBnb": 0
+      }
+    },
+    {
+      "id": "F6-eth_getLogs",
+      "ok": true,
+      "detail": {
+        "ms": 9534,
+        "status": 200,
+        "transferLogsLatestBlock": 0
+      }
+    },
+    {
+      "id": "F7-eth_gasPrice",
+      "ok": true,
+      "detail": {
+        "ms": 789,
+        "status": 200,
+        "gasPriceWei": "50000000",
+        "gasPriceGwei": 0.05
+      }
+    }
+  ],
+  "counts": {
+    "mixnet": 8,
+    "baselineClearnet": 0,
+    "baselineCache": 1,
+    "productClearnet": 0,
+    "blocked": 0,
+    "proofs": 2
+  },
+  "transportLog": [
+    {
+      "flow": "F1-echo-baseline",
+      "transport": "baseline-cache",
+      "ms": 0,
+      "ip": "104.29.200.238",
+      "cachedAgeMs": 124389
+    },
+    {
+      "flow": "F1-echo-proof",
+      "transport": "mixnet",
+      "ms": 5782,
+      "status": 200,
+      "ip": "209.200.246.179",
+      "proven": true
+    },
+    {
+      "flow": "F2-eth_call",
+      "transport": "mixnet",
+      "ms": 5565,
+      "status": 200,
+      "bytes": 230
+    },
+    {
+      "flow": "F3-sourcify",
+      "transport": "mixnet",
+      "ms": 4742,
+      "status": 200,
+      "bytes": 209
+    },
+    {
+      "flow": "F4-price",
+      "transport": "mixnet",
+      "ms": 6079,
+      "status": 200,
+      "bytes": 1770
+    },
+    {
+      "flow": "F1-echo-reproof",
+      "transport": "mixnet",
+      "ms": 812,
+      "status": 200,
+      "ip": "209.200.246.179",
+      "proven": true
+    },
+    {
+      "flow": "F5-eth_getBalance",
+      "transport": "mixnet",
+      "ms": 555,
+      "status": 200,
+      "bytes": 39
+    },
+    {
+      "flow": "F6-eth_getLogs",
+      "transport": "mixnet",
+      "ms": 9534,
+      "status": 200,
+      "bytes": 37
+    },
+    {
+      "flow": "F7-eth_gasPrice",
+      "transport": "mixnet",
+      "ms": 789,
+      "status": 200,
+      "bytes": 45
+    }
+  ]
+}

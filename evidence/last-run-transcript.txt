@@ -1,0 +1,11 @@
+baseline IP: 104.29.200.238 [local cache, zero clearnet requests this run]
+mixnet tunnel up via nym-exit.ro-2.silentriver.foo in 12956 ms
+tunnel proof: exit IP 209.200.246.179 proven=true (5782 ms)
+✅ F2-eth_call: {"ms":5565,"status":200,"contractName":"Agent Ape Club"}
+✅ F3-sourcify: {"ms":4742,"status":200,"match":"exact_match"}
+✅ F4-price: {"ms":6079,"status":200,"wbnbUsd":"451.051"}
+✅ F5-eth_getBalance: {"ms":555,"status":200,"balanceWei":"0","balanceBnb":0}
+✅ F6-eth_getLogs: {"ms":9534,"status":200,"transferLogsLatestBlock":0}
+✅ F7-eth_gasPrice: {"ms":789,"status":200,"gasPriceWei":"50000000","gasPriceGwei":0.05}
+counts: {"mixnet":8,"baselineClearnet":0,"baselineCache":1,"productClearnet":0,"blocked":0,"proofs":2}
+VERDICT: ALLOW

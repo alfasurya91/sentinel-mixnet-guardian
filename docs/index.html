@@ -290,8 +290,10 @@
       <h1>Every check goes through the mixnet.<br><span class="thin">Or it doesn't go at all.</span></h1>
       <p class="lede">AI agents and wallet tooling phone home constantly — RPC <code>eth_call</code>s,
         source-verification lookups, price APIs. Each one leaks your IP and timing to a third party.
-        Sentinel routes <strong>all</strong> of those checks through the Nym mixnet
-        (<code>@nymproject/mix-fetch</code>) and proves it on every run.</p>
+        Sentinel routes its <strong>six</strong> verification flows through the Nym mixnet
+        (<code>@nymproject/mix-fetch</code>). The tunnel exit IP is proven different from baseline
+        before the first flow and re-proven every 3 flows — per-flow routing itself is delegated
+        to mix-fetch, and we say so.</p>
       <p class="lede">If the tunnel cannot be proven, the guardian <span class="blk">BLOCKs</span>.
         There is no clearnet fallback code path for product flows.</p>
       <div class="hero-cta">
@@ -301,22 +303,25 @@
       <p class="hero-note">Read-only verification agent. No keys, no funds — it never signs or sends a transaction.</p>
     </div>
 
-    <div class="terminal" aria-label="Latest live run, 22 December 2026">
+    <div class="terminal" aria-label="Latest live run, 23 December 2026">
       <div class="term-head">
         <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span>npm run demo — live run · 22 Dec 2026</span>
+        <span>npm run demo — live run · 23 Dec 2026</span>
         <span class="verdict-big">ALLOW</span>
       </div>
       <div class="term-body">
         <div class="ip-swap">
-          <div class="ip-box"><div class="lbl">Clearnet baseline</div><div class="ip">104.29.194.191</div></div>
+          <div class="ip-box"><div class="lbl">Baseline (local cache)</div><div class="ip">104.29.200.238</div></div>
           <div class="ip-arrow" aria-hidden="true">→</div>
-          <div class="ip-box exit"><div class="lbl">Mixnet exit</div><div class="ip">85.17.239.176</div></div>
+          <div class="ip-box exit"><div class="lbl">Mixnet exit</div><div class="ip">209.200.246.179</div></div>
         </div>
-        <div class="row"><span class="k">tunnel proof</span><span class="v"><span class="ok">proven</span> · exit ≠ baseline</span></div>
-        <div class="row"><span class="k">F2 eth_call</span><span class="v">name() = <span class="amber">"Agent Ape Club"</span> · 5,873 ms</span></div>
-        <div class="row"><span class="k">F3 Sourcify</span><span class="v"><span class="ok">exact_match</span> · 7,159 ms</span></div>
-        <div class="row"><span class="k">F4 price</span><span class="v">WBNB <span class="amber">$445.29</span> · 5,637 ms</span></div>
+        <div class="row"><span class="k">tunnel proof</span><span class="v"><span class="ok">proven ×2</span> · exit ≠ baseline · re-proof before F5</span></div>
+        <div class="row"><span class="k">F2 eth_call</span><span class="v">name() = <span class="amber">"Agent Ape Club"</span> · 5,565 ms</span></div>
+        <div class="row"><span class="k">F3 Sourcify</span><span class="v"><span class="ok">exact_match</span> · 4,742 ms</span></div>
+        <div class="row"><span class="k">F4 price</span><span class="v">WBNB <span class="amber">$451.05</span> · 6,079 ms</span></div>
+        <div class="row"><span class="k">F5 getBalance</span><span class="v">0 BNB · 555 ms</span></div>
+        <div class="row"><span class="k">F6 getLogs</span><span class="v">0 Transfer logs (latest block) · 9,534 ms</span></div>
+        <div class="row"><span class="k">F7 gasPrice</span><span class="v">0.05 gwei · 789 ms</span></div>
         <div class="row"><span class="k">productClearnet</span><span class="v"><span class="ok">0</span> requests</span></div>
         <div class="row"><span class="k">watch target</span><span class="v" title="0x31da612e74db1751f0B474b4607493B4fa4d9bd5">0x31da…9bd5</span></div>
       </div>
@@ -359,13 +364,13 @@
         <text x="520" y="140" fill="#6d879c" font-size="12">labelled baseline echo (clearnet) — used only to prove the exit IP differs</text>
       </g>
     </svg>
-    <p class="cap">The only clearnet request in the codebase is that labelled baseline echo. Every attempt is logged with its transport, and the routing report asserts <code>productClearnetRequests: 0</code>.</p>
+    <p class="cap">The baseline IP is cached locally for 24 h, so most runs make zero clearnet requests; only a stale cache triggers one labelled echo (providers rotate). Every attempt is logged with its transport, and the routing report asserts <code>productClearnetRequests: 0</code>.</p>
   </div>
 
   <!-- headline stats -->
   <div class="stats" aria-label="Headline measured results">
     <div class="stat hero-stat"><div class="n">0</div><div class="l">product clearnet requests — in every run, including failures</div></div>
-    <div class="stat"><div class="n">5<small>/5</small></div><div class="l">mixnet success on each of F1–F4 in the 22 Dec spike</div></div>
+    <div class="stat"><div class="n">5<small>/5</small></div><div class="l">mixnet success on proof + F2–F4 in the 22 Dec spike (F5–F7 added 23 Dec)</div></div>
     <div class="stat"><div class="n">20<small>/20</small></div><div class="l">stability requests · p50 0.90 s · p95 9.11 s</div></div>
     <div class="stat"><div class="n">3<small>/3</small></div><div class="l">cold pipelines across 3 allowlisted gateways</div></div>
     <div class="stat"><div class="n">3<small>/3</small></div><div class="l"><code>eth_call</code> results byte-identical to clearnet</div></div>
@@ -381,12 +386,12 @@
     </div>
     <div class="grid-2">
       <div class="panel">
-        <div class="diagram" role="img" aria-label="Verdict flow: baseline echo, tunnel setup, mixnet proof, then three checks must all pass for ALLOW; anything else is BLOCK.">
-          <div class="node"><div class="t">Baseline echo <span class="mono" style="color:var(--faint)">(clearnet, labelled)</span></div>
-            <div class="d">records IP<sub>A</sub> — the one clearnet request, for proof only</div></div>
+        <div class="diagram" role="img" aria-label="Verdict flow: baseline echo, tunnel setup, mixnet proof, then six checks must all pass for ALLOW; anything else is BLOCK.">
+          <div class="node"><div class="t">Baseline IP <span class="mono" style="color:var(--faint)">(24h local cache)</span></div>
+            <div class="d">IP<sub>A</sub> from cache — clearnet echo only when stale, providers rotate</div></div>
           <div class="connector"></div>
           <div class="node"><div class="t">Mixnet tunnel setup</div>
-            <div class="d">3-gateway allowlist · rotation · setup-timeout race</div></div>
+            <div class="d">3-gateway community allowlist · setup selection rotates across runs · pinned per session</div></div>
           <div class="connector"></div>
           <div class="node gate"><div class="t">Tunnel proof</div>
             <div class="d">mixnet echo returns IP<sub>B</sub> — proven only if <code>IP_B ≠ IP_A</code></div></div>
@@ -395,6 +400,9 @@
             <div class="check-node"><div class="t">F2 · eth_call</div><div class="d">BSC RPC via mixnet</div></div>
             <div class="check-node"><div class="t">F3 · Sourcify</div><div class="d"><code>exact_match</code> required</div></div>
             <div class="check-node"><div class="t">F4 · price</div><div class="d">WBNB/USDT via mixnet</div></div>
+            <div class="check-node"><div class="t">F5 · getBalance</div><div class="d">watch target via mixnet</div></div>
+            <div class="check-node"><div class="t">F6 · getLogs</div><div class="d">Transfer, latest block</div></div>
+            <div class="check-node"><div class="t">F7 · gasPrice</div><div class="d">fee check via mixnet</div></div>
           </div>
           <div class="and-badge">— ALL MUST PASS · productClearnet = 0 —</div>
           <div class="outcomes">
@@ -430,7 +438,7 @@
         </div>
         <p style="margin-top:16px">Verified in the spike fail-closed A/B/C: pre-proof block, dead-endpoint
           block with <strong style="color:var(--text)">no clearnet retry</strong>, and recovery after a
-          block — <code>productClearnet: 0</code> throughout. 7 offline tests pin these invariants
+          block — <code>productClearnet: 0</code> throughout. 10 offline tests pin these invariants
           (<code>npm test</code>).</p>
       </div>
     </div>
@@ -439,25 +447,25 @@
   <!-- ================= FLOW MAP ================= -->
   <section id="flows">
     <div class="sec-head">
-      <h2>Flow map — 4/4 product flows via mixnet</h2>
-      <p>Every outbound verification flow an agent makes, forced through
-        <code>guardedFetch</code> (fail-closed). Success counts are from the 22 Dec 2026 spike,
-        five attempts per flow.</p>
+      <h2>Flow map — 6 product flows via mixnet (F1 is proof, not product)</h2>
+      <p>Six product flows forced through <code>guardedFetch</code> (fail-closed), plus the F1
+        echo proof (re-run every 3 flows). F2–F4 counts: 22 Dec spike, n=5. F5–F7: added
+        23 Dec, latest live run n=1.</p>
     </div>
     <div class="lanes">
       <div class="lane baseline">
-        <div><div class="fid">BASELINE</div><div class="fname">Echo IP (clearnet)</div></div>
+        <div><div class="fid">BASELINE</div><div class="fname">Baseline IP (cached)</div></div>
         <div>
           <div class="lane-track" aria-hidden="true"><span class="hop" style="left:50%">IP<sub>A</sub></span></div>
-          <div class="fdesc">Explicitly labelled. Exists only so the proof can show the mixnet exit differs. Not a product flow.</div>
+          <div class="fdesc">Cached locally 24 h; clearnet echo only when stale (rotating providers). Exists only so the proof can show the mixnet exit differs. Not a product flow.</div>
         </div>
-        <div class="fstat"><div class="score">1 request</div><div class="sub">labelled · logged</div></div>
+        <div class="fstat"><div class="score">0 requests</div><div class="sub">cached run · logged</div></div>
       </div>
       <div class="lane">
         <div><div class="fid">F1</div><div class="fname">Echo IP — tunnel proof</div></div>
         <div>
           <div class="lane-track" aria-hidden="true"><span class="hop" style="left:18%">1</span><span class="hop" style="left:50%">2</span><span class="hop" style="left:82%">3</span></div>
-          <div class="fdesc">Same echo through the tunnel. ALLOW is impossible until the exit IP is proven different.</div>
+          <div class="fdesc">Echo through the tunnel, before F2 and again before F5. ALLOW is impossible until the exit IP is proven different; a failed re-proof revokes proof and BLOCKs.</div>
         </div>
         <div class="fstat"><div class="score">5/5</div><div class="sub">p50 954 ms</div></div>
       </div>
@@ -481,9 +489,33 @@
         <div><div class="fid">F4</div><div class="fname">WBNB/USDT price</div></div>
         <div>
           <div class="lane-track" aria-hidden="true"><span class="hop" style="left:18%">1</span><span class="hop" style="left:50%">2</span><span class="hop" style="left:82%">3</span></div>
-          <div class="fdesc">DexScreener via mixnet (CoinGecko fallback, also via mixnet) — live run: $445.29.</div>
+          <div class="fdesc">DexScreener via mixnet (CoinGecko fallback, also via mixnet) — live run 23 Dec: $451.05.</div>
         </div>
         <div class="fstat"><div class="score">5/5</div><div class="sub">p50 789 ms</div></div>
+      </div>
+      <div class="lane">
+        <div><div class="fid">F5</div><div class="fname">BSC RPC eth_getBalance</div></div>
+        <div>
+          <div class="lane-track" aria-hidden="true"><span class="hop" style="left:18%">1</span><span class="hop" style="left:50%">2</span><span class="hop" style="left:82%">3</span></div>
+          <div class="fdesc">Watch-target balance via mixnet — the pre-action check wallets normally leak to an RPC provider.</div>
+        </div>
+        <div class="fstat"><div class="score">1/1</div><div class="sub">555 ms · 23 Dec</div></div>
+      </div>
+      <div class="lane">
+        <div><div class="fid">F6</div><div class="fname">BSC RPC eth_getLogs</div></div>
+        <div>
+          <div class="lane-track" aria-hidden="true"><span class="hop" style="left:18%">1</span><span class="hop" style="left:50%">2</span><span class="hop" style="left:82%">3</span></div>
+          <div class="fdesc">Transfer logs for the target, latest block, via a logs-capable public BSC endpoint (bsc-dataseed rejects getLogs).</div>
+        </div>
+        <div class="fstat"><div class="score">1/1</div><div class="sub">9,534 ms · 23 Dec</div></div>
+      </div>
+      <div class="lane">
+        <div><div class="fid">F7</div><div class="fname">BSC RPC eth_gasPrice</div></div>
+        <div>
+          <div class="lane-track" aria-hidden="true"><span class="hop" style="left:18%">1</span><span class="hop" style="left:50%">2</span><span class="hop" style="left:82%">3</span></div>
+          <div class="fdesc">Fee check via mixnet before any wallet action.</div>
+        </div>
+        <div class="fstat"><div class="score">1/1</div><div class="sub">789 ms · 23 Dec</div></div>
       </div>
     </div>
   </section>
@@ -585,22 +617,25 @@
           <tr><td><span class="flow-id">F4</span> price</td><td><span class="pill">5/5</span></td><td class="num">749</td><td class="num">789</td><td class="num">9,114</td><td class="num">9,114</td><td class="num">1,003 ms</td></tr>
         </tbody>
       </table>
-      <div class="tbl-note">Latencies in ms, n=5 per flow. Warm p50 is comparable to the clearnet baseline; the p95 tail is the cold first request to each destination.</div>
+      <div class="tbl-note">Latencies in ms, n=5 per flow. The p95 tail is the cold first request to each destination — that cold cost, not warm p50, is what a first wallet-hook run feels.</div>
     </div>
 
     <div class="tbl-wrap" style="margin-top:16px">
       <table>
-        <caption>Routing report — latest live run, 22 Dec 2026 · verdict ALLOW
-          <span class="cap-sub">Tunnel proof: baseline <span class="mono">104.29.194.191</span> → mixnet exit <span class="mono">85.17.239.176</span>. Coverage 4/4 flows via mixnet, product clearnet 0, bypass detected: false. (<span class="mono">evidence/routing-report.md</span>)</span>
+        <caption>Routing report — latest live run, 23 Dec 2026 · verdict ALLOW
+          <span class="cap-sub">Tunnel proof ×2 (initial + re-proof): baseline <span class="mono">104.29.200.238</span> (cache, 0 clearnet) → mixnet exit <span class="mono">209.200.246.179</span>. Coverage 6/6 product flows via mixnet, product clearnet 0, bypass detected: false. (<span class="mono">evidence/routing-report.md</span>)</span>
         </caption>
         <thead>
           <tr><th>Flow</th><th>Result</th><th class="num">Latency</th><th>Blocked</th></tr>
         </thead>
         <tbody>
-          <tr><td><span class="flow-id">F1</span> echo proof</td><td>exit IP proven ≠ baseline</td><td class="num">5,755 ms</td><td><span class="pill grey">0</span></td></tr>
-          <tr><td><span class="flow-id">F2</span> eth_call</td><td>name() = “Agent Ape Club”</td><td class="num">5,873 ms</td><td><span class="pill grey">0</span></td></tr>
-          <tr><td><span class="flow-id">F3</span> Sourcify</td><td>exact_match</td><td class="num">7,159 ms</td><td><span class="pill grey">0</span></td></tr>
-          <tr><td><span class="flow-id">F4</span> price</td><td>WBNB $445.29</td><td class="num">5,637 ms</td><td><span class="pill grey">0</span></td></tr>
+          <tr><td><span class="flow-id">F1</span> echo proof ×2</td><td>exit IP proven ≠ baseline (initial + re-proof)</td><td class="num">5,782 / 812 ms</td><td><span class="pill grey">0</span></td></tr>
+          <tr><td><span class="flow-id">F2</span> eth_call</td><td>name() = “Agent Ape Club”</td><td class="num">5,565 ms</td><td><span class="pill grey">0</span></td></tr>
+          <tr><td><span class="flow-id">F3</span> Sourcify</td><td>exact_match</td><td class="num">4,742 ms</td><td><span class="pill grey">0</span></td></tr>
+          <tr><td><span class="flow-id">F4</span> price</td><td>WBNB $451.05</td><td class="num">6,079 ms</td><td><span class="pill grey">0</span></td></tr>
+          <tr><td><span class="flow-id">F5</span> getBalance</td><td>0 BNB</td><td class="num">555 ms</td><td><span class="pill grey">0</span></td></tr>
+          <tr><td><span class="flow-id">F6</span> getLogs</td><td>0 Transfer logs (latest block)</td><td class="num">9,534 ms</td><td><span class="pill grey">0</span></td></tr>
+          <tr><td><span class="flow-id">F7</span> gasPrice</td><td>0.05 gwei</td><td class="num">789 ms</td><td><span class="pill grey">0</span></td></tr>
         </tbody>
       </table>
       <div class="tbl-note">Single cold run (n=1 per flow) — these are first-request latencies, not the warm p50s above.</div>
@@ -615,19 +650,22 @@
     </div>
     <div class="caveat">
       <h3>Entry gateway is pinned per session</h3>
-      <p>One gateway from a 3-gateway allowlist, with rotation. <strong>That gateway sees our IP and
-        timing</strong>; destinations see the exit IPR IP. Rotation plus a setup-timeout fail-closed
-        mitigates pinning — we don't claim zero pinning.</p>
+      <p>One gateway selected at setup from a 3-gateway <strong>community</strong> allowlist
+        (starting point rotates across runs; no mid-session rotation; operators unvetted by us),
+        then pinned. <strong>That gateway sees our IP and timing</strong>; destinations see the
+        exit IPR IP. We don't claim zero pinning.</p>
     </div>
     <div class="caveat">
       <h3>First request per destination is slow</h3>
-      <p><strong>6–13 s measured</strong> cold; warm requests ~0.6–1.1 s, comparable to the clearnet
-        baseline. Budget for the cold path in any wallet hook.</p>
+      <p><strong>6–13 s measured</strong> cold — that is the headline number for a first
+        wallet-hook run. Warm requests were ~0.6–1.1 s. Budget for the cold path.</p>
     </div>
     <div class="caveat">
       <h3>Proof can time out</h3>
-      <p>1 of 6 in the spike rerun. The agent <strong>BLOCKs and retries the tunnel</strong> — by
-        design, it never falls back to clearnet to “just get the answer”.</p>
+      <p>1 of 6 in the spike rerun (and once on 23 Dec). The agent <strong>BLOCKs</strong> — by
+        design, it never falls back to clearnet. Per-flow routing trusts
+        <code>@nymproject/mix-fetch</code>; we prove the exit IP before flow 1 and re-prove
+        every 3 flows, revoking proof on failure.</p>
     </div>
     <div class="caveat">
       <h3>Read-only, by design</h3>
@@ -652,7 +690,7 @@ git clone https://github.com/alfasurya91/sentinel-mixnet-guardian
 <span class="p">cd</span> sentinel-mixnet-guardian
 npm install
 
-<span class="c"># 7 offline tests: fail-closed invariants, verdict, report</span>
+<span class="c"># 10 offline tests: fail-closed, re-proof, baseline cache, report</span>
 npm test
 
 <span class="c"># live: tunnel + proof + guardian checks + routing report</span>

@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // CLI: demo | guard | report
-//   demo   — full lifecycle: baseline echo → tunnel setup (allowlist
+//   demo   — full lifecycle: baseline (cached) → tunnel setup (allowlist
 //            rotation, setup-timeout race) → proof → guardian checks →
 //            verdict + routing report written to evidence/
 //   guard  — same as demo, exit code 0 only on ALLOW (for wallet hooks)
 //   report — regenerate report markdown from evidence/last-run.json
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ECHO_URL, GATEWAY_ALLOWLIST } from './config.mjs';
+import { ECHO_URLS, GATEWAY_ALLOWLIST } from './config.mjs';
 import { GuardedTransport } from './transport.mjs';
 import { runGuardian } from './agent.mjs';
 import { buildReport, reportMarkdown } from './report.mjs';
@@ -37,33 +37,58 @@ async function setupWithRotation(setupMixTunnel) {
   throw new Error(`all ${order.length} allowlisted gateways failed: ${lastError?.message}`);
 }
 
+// Baseline IP cache (local only, gitignored): most runs then make zero
+// clearnet requests. Contains our own IP — never commit it.
+function fileBaselineCache() {
+  const dir = join(root, '.cache');
+  const file = join(dir, 'baseline.json');
+  return {
+    read() {
+      try { return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null; }
+      catch { return null; }
+    },
+    write(entry) {
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(file, JSON.stringify(entry));
+    },
+  };
+}
+
 async function demo() {
   const { setupMixTunnel, mixFetch } = await import('@nymproject/mix-fetch');
-  const transport = new GuardedTransport({ mixFetch, echoUrl: ECHO_URL });
+  const transport = new GuardedTransport({
+    mixFetch, echoUrls: ECHO_URLS, baselineCache: fileBaselineCache(),
+  });
+  const lines = [];
+  const log = (s) => { lines.push(s); console.log(s); };
 
   const baseline = await transport.baselineEcho();
-  console.log(`baseline clearnet IP: ${baseline.ip} (${baseline.ms} ms) [labelled baseline only]`);
+  log(baseline.cached
+    ? `baseline IP: ${baseline.ip} [local cache, zero clearnet requests this run]`
+    : `baseline clearnet IP: ${baseline.ip} (${baseline.ms} ms) [labelled baseline only, now cached 24h]`);
 
   const { gateway, setupMs } = await setupWithRotation(setupMixTunnel);
-  console.log(`mixnet tunnel up via ${gateway.host} in ${setupMs} ms`);
+  log(`mixnet tunnel up via ${gateway.host} in ${setupMs} ms`);
 
   const proof = await transport.proveTunnel();
-  console.log(`tunnel proof: exit IP ${proof.ip ?? '—'} proven=${proof.proven} (${proof.ms} ms)`);
+  log(`tunnel proof: exit IP ${proof.ip ?? '—'} proven=${proof.proven} (${proof.ms} ms)`);
   if (!proof.proven) {
-    console.log('VERDICT: BLOCK — tunnel not proven, guardian refuses to run (fail-closed).');
+    log('VERDICT: BLOCK — tunnel not proven, guardian refuses to run (fail-closed).');
     return { verdict: 'BLOCK', transport };
   }
 
   const run = await runGuardian(transport);
-  for (const c of run.checks) console.log(`${c.ok ? '✅' : '⛔'} ${c.id}: ${JSON.stringify(c.detail)}`);
-  console.log(`counts: ${JSON.stringify(run.counts)}`);
-  console.log(`VERDICT: ${run.verdict}`);
+  for (const c of run.checks) log(`${c.ok ? '✅' : '⛔'} ${c.id}: ${JSON.stringify(c.detail)}`);
+  log(`counts: ${JSON.stringify(run.counts)}`);
+  log(`VERDICT: ${run.verdict}`);
 
   const report = buildReport(run);
   mkdirSync(join(root, 'evidence'), { recursive: true });
   writeFileSync(join(root, 'evidence', 'last-run.json'), JSON.stringify(run, null, 2));
   writeFileSync(join(root, 'evidence', 'routing-report.json'), JSON.stringify(report, null, 2));
   writeFileSync(join(root, 'evidence', 'routing-report.md'), reportMarkdown(report));
+  writeFileSync(join(root, 'evidence', 'last-run-transcript.txt'),
+    lines.join('\n') + '\n');
   console.log('routing report → evidence/routing-report.md');
   return { verdict: run.verdict, transport };
 }
