@@ -52,3 +52,13 @@ TTS note: the voice input spells out symbols only (eth_call→“eth call”, $4
 - 4/4 flows via mixnet, productClearnet 0, live ALLOW 22 Dec: `evidence/routing-report.md`, `evidence/last-run.json` (F2 “Agent Ape Club”, F3 exact_match, F4 WBNB $445.29).
 - 20/20 stability, p50 0.90 s, p95 9.11 s; 3/3 gateways, exit IP differs, eth_call byte-identical 3/3: README measured evidence + `evidence/routing-report-v0.md`.
 - Caveats: pinned entry gateway + 3-gateway rotation; first request 6–13 s, warm ~0.6–1.1 s; proof timeout 1/6 → BLOCK; read-only, never signs: README honest limitations.
+
+
+> **Round-2 correction (23 Dec 2026):** the 22 Dec "ALLOW" above was
+> under the old semantics where zero balance / zero logs counted as
+> passes. Current semantics: empty evidence is INCONCLUSIVE, F3
+> cross-validates Sourcify compilation name vs on-chain name(), F6
+> queries the latest 200 blocks. Latest live verdict is INCONCLUSIVE
+> (4 pass / 2 inconclusive / 0 fail); re-record narration accordingly
+> before submit. Evidence: `evidence/spike-f5f7.md`,
+> `evidence/gated-action-transcript.txt`.

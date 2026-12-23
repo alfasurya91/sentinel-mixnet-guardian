@@ -1,0 +1,25 @@
+# Gated action transcript — 2026-12-23T07:29:17Z
+# Command: examples/wallet-hook.sh -- node examples/testnet-read.mjs
+# The wrapped command is a real BSC testnet read (chain 97; verified
+# working standalone). It executes only on verdict ALLOW. INCONCLUSIVE
+# (empty evidence) and BLOCK both refuse: guard exits non-zero and
+# the wrapped command never runs.
+# (mix-fetch tunnel setup chatter filtered; guardian lines verbatim)
+
+baseline IP: 104.29.200.238 [local cache, zero clearnet requests this run]
+mixnet tunnel up via nym-exit.ro-2.silentriver.foo in 12845 ms
+tunnel proof: exit IP 185.246.188.208 proven=true (7375 ms)
+✅ F2-eth_call [pass]: {"ms":5191,"status":200,"contractName":"Agent Ape Club"}
+✅ F3-sourcify [pass]: {"ms":6613,"status":200,"match":"exact_match","sourcifyName":"AgentApeClub","onchainName":"Agent Ape Club","nameCrossCheck":"pass","identityOk":true}
+✅ F4-price [pass]: {"ms":5963,"status":200,"wbnbUsd":"451.38"}
+⚠️ F5-eth_getBalance [inconclusive]: {"ms":817,"status":200,"balanceWei":"0","balanceBnb":0,"reason":"zero balance: empty evidence, not a pass"}
+⚠️ F6-eth_getLogs [inconclusive]: {"ms":847,"status":200,"transferLogsInWindow":0,"windowBlocks":200,"fromBlock":140984697,"toBlock":140984896,"reason":"zero Transfer logs in latest 200 blocks: weak evidence, not a pass"}
+✅ F7-eth_gasPrice [pass]: {"ms":833,"status":200,"gasPriceWei":"50000000","gasPriceGwei":0.05}
+checks: 4 pass, 2 inconclusive, 0 fail
+counts: {"mixnet":10,"baselineClearnet":0,"baselineCache":1,"productClearnet":0,"blocked":0,"proofs":3}
+VERDICT: INCONCLUSIVE
+routing report → evidence/routing-report.md
+guardian did not ALLOW (BLOCK or INCONCLUSIVE) — wallet command NOT executed
+
+# wallet-hook exit code: 1
+# testnet-read executed: 0 (0 = correctly refused)

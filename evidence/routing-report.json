@@ -1,13 +1,13 @@
 {
   "kind": "sentinel-routing-report",
-  "generatedAt": "2026-12-23T02:53:32.268Z",
-  "verdict": "ALLOW",
+  "generatedAt": "2026-12-23T07:29:17.323Z",
+  "verdict": "INCONCLUSIVE",
   "tunnel": {
     "proven": true,
     "clearnetBaselineIp": "104.29.200.238",
     "baselineSource": "cache",
-    "mixnetExitIp": "209.200.246.179",
-    "proofs": 2
+    "mixnetExitIp": "185.246.188.208",
+    "proofs": 3
   },
   "coverage": {
     "productFlowsViaMixnet": 6,
@@ -17,15 +17,15 @@
   },
   "proof": {
     "flow": "F1-echo",
-    "attempts": 2,
-    "mixnetSuccess": 2,
+    "attempts": 3,
+    "mixnetSuccess": 3,
     "blocked": 0,
     "latencyMs": {
-      "min": 812,
-      "p50": 5782,
-      "p95": 5782,
-      "max": 5782,
-      "n": 2
+      "min": 654,
+      "p50": 697,
+      "p95": 7375,
+      "max": 7375,
+      "n": 3
     }
   },
   "flows": [
@@ -35,10 +35,10 @@
       "mixnetSuccess": 1,
       "blocked": 0,
       "latencyMs": {
-        "min": 5565,
-        "p50": 5565,
-        "p95": 5565,
-        "max": 5565,
+        "min": 5191,
+        "p50": 5191,
+        "p95": 5191,
+        "max": 5191,
         "n": 1
       }
     },
@@ -48,10 +48,10 @@
       "mixnetSuccess": 1,
       "blocked": 0,
       "latencyMs": {
-        "min": 4742,
-        "p50": 4742,
-        "p95": 4742,
-        "max": 4742,
+        "min": 6613,
+        "p50": 6613,
+        "p95": 6613,
+        "max": 6613,
         "n": 1
       }
     },
@@ -61,10 +61,10 @@
       "mixnetSuccess": 1,
       "blocked": 0,
       "latencyMs": {
-        "min": 6079,
-        "p50": 6079,
-        "p95": 6079,
-        "max": 6079,
+        "min": 5963,
+        "p50": 5963,
+        "p95": 5963,
+        "max": 5963,
         "n": 1
       }
     },
@@ -74,10 +74,10 @@
       "mixnetSuccess": 1,
       "blocked": 0,
       "latencyMs": {
-        "min": 555,
-        "p50": 555,
-        "p95": 555,
-        "max": 555,
+        "min": 817,
+        "p50": 817,
+        "p95": 817,
+        "max": 817,
         "n": 1
       }
     },
@@ -87,10 +87,10 @@
       "mixnetSuccess": 1,
       "blocked": 0,
       "latencyMs": {
-        "min": 9534,
-        "p50": 9534,
-        "p95": 9534,
-        "max": 9534,
+        "min": 847,
+        "p50": 847,
+        "p95": 847,
+        "max": 847,
         "n": 1
       }
     },
@@ -100,21 +100,94 @@
       "mixnetSuccess": 1,
       "blocked": 0,
       "latencyMs": {
-        "min": 789,
-        "p50": 789,
-        "p95": 789,
-        "max": 789,
+        "min": 833,
+        "p50": 833,
+        "p95": 833,
+        "max": 833,
         "n": 1
       }
     }
   ],
+  "checks": [
+    {
+      "id": "F2-eth_call",
+      "status": "pass",
+      "detail": {
+        "ms": 5191,
+        "status": 200,
+        "contractName": "Agent Ape Club"
+      }
+    },
+    {
+      "id": "F3-sourcify",
+      "status": "pass",
+      "detail": {
+        "ms": 6613,
+        "status": 200,
+        "match": "exact_match",
+        "sourcifyName": "AgentApeClub",
+        "onchainName": "Agent Ape Club",
+        "nameCrossCheck": "pass",
+        "identityOk": true
+      }
+    },
+    {
+      "id": "F4-price",
+      "status": "pass",
+      "detail": {
+        "ms": 5963,
+        "status": 200,
+        "wbnbUsd": "451.38"
+      }
+    },
+    {
+      "id": "F5-eth_getBalance",
+      "status": "inconclusive",
+      "detail": {
+        "ms": 817,
+        "status": 200,
+        "balanceWei": "0",
+        "balanceBnb": 0,
+        "reason": "zero balance: empty evidence, not a pass"
+      }
+    },
+    {
+      "id": "F6-eth_getLogs",
+      "status": "inconclusive",
+      "detail": {
+        "ms": 847,
+        "status": 200,
+        "transferLogsInWindow": 0,
+        "windowBlocks": 200,
+        "fromBlock": 140984697,
+        "toBlock": 140984896,
+        "reason": "zero Transfer logs in latest 200 blocks: weak evidence, not a pass"
+      }
+    },
+    {
+      "id": "F7-eth_gasPrice",
+      "status": "pass",
+      "detail": {
+        "ms": 833,
+        "status": 200,
+        "gasPriceWei": "50000000",
+        "gasPriceGwei": 0.05
+      }
+    }
+  ],
+  "checksSummary": {
+    "pass": 4,
+    "fail": 0,
+    "inconclusive": 2,
+    "total": 6
+  },
   "counts": {
-    "mixnet": 8,
+    "mixnet": 10,
     "baselineClearnet": 0,
     "baselineCache": 1,
     "productClearnet": 0,
     "blocked": 0,
-    "proofs": 2
+    "proofs": 3
   },
   "bypass": {
     "productClearnetRequests": 0,

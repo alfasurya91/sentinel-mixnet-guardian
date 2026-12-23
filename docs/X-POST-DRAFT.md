@@ -3,14 +3,14 @@
 ## Main post (≤280 chars)
 Your BNB Chain agent leaks its IP on every RPC call, source check and price lookup.
 
-Sentinel Mixnet Guardian routes ALL of them through the @nym mixnet — and BLOCKs if the tunnel can't be proven. No clearnet fallback.
+Sentinel Mixnet Guardian gives product flows no clearnet code path via the @nym mixnet — exit IP proven + re-proven, BLOCK if proof fails, INCONCLUSIVE on empty evidence.
 
 6 product flows via mixnet · 20/20 stability · 0 product clearnet.
 
 ## Thread follow-ups
-1/ How it works: baseline echo → mixnet tunnel (3-gateway allowlist + rotation) → exit-IP proof (+ re-proof every 3 flows) → eth_call, Sourcify, price, balance, logs, gas — all via mixFetch. Verdict ALLOW only if proof holds and every check passes.
+1/ How it works: baseline echo (cached) → mixnet tunnel (3-gateway allowlist, pinned per session) → exit-IP proof (+ re-proof every 3 requests) → eth_call, Sourcify cross-check, price, balance, logs, gas via mixFetch. ALLOW only if every check conclusively passes; empty evidence = INCONCLUSIVE, hook refuses.
 
-2/ Evidence, not claims: cold pipeline 3/3 gateways, eth_call byte-identical to clearnet 3/3, stability 20/20 (p50 0.90s), fail-closed A/B/C pass. Routing report is generated from the real run log.
+2/ Evidence, not claims: cold pipeline 3/3 gateways, eth_call byte-identical 3/3, stability 20/20, F5-F7 spike 5/5 each (p50 ~0.9-1.0s), fail-closed A/B/C pass. Latest live verdict INCONCLUSIVE (0 BNB, 0 recent logs) — empty evidence never earns ALLOW.
 
 3/ Honest caveats: entry gateway pinned per session from a 3-gateway community allowlist (unvetted operators), first request per destination 6–13s, proof can time out — then it BLOCKs and retries the tunnel. Never falls back.
 

@@ -2,7 +2,7 @@
   "dependencies": {
     "@nymproject/mix-fetch": "3.1.2"
   },
-  "description": "Fail-closed BNB Chain guardian: 6 verification flows via Nym mixnet, exit-IP proof + re-proof, no clearnet product path",
+  "description": "Fail-closed BNB Chain guardian: 6 verification flows via Nym mixnet, exit-IP proof + re-proof, inconclusive-on-empty evidence, no clearnet product path",
   "engines": {
     "node": ">=22"
   },
@@ -14,8 +14,9 @@
     "guard": "node src/cli.mjs guard",
     "report": "node src/cli.mjs report",
     "serve": "node scripts/serve.mjs",
-    "test": "node --test \"test/*.test.mjs\""
+    "test": "node --test \"test/*.test.mjs\"",
+    "spike": "node scripts/spike.mjs 5"
   },
   "type": "module",
-  "version": "0.2.0"
+  "version": "0.3.0"
 }

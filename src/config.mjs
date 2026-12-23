@@ -16,7 +16,20 @@ export const BSC_RPC_URL = process.env.BSC_RPC_URL || 'https://bsc-dataseed.bnbc
 // 2026); F6 uses a logs-capable public BSC endpoint instead.
 export const BSC_LOGS_RPC_URL = process.env.BSC_LOGS_RPC_URL || 'https://rpc-bsc.48.club';
 export const WATCH_TARGET = process.env.WATCH_TARGET || '0x31da612e74db1751f0B474b4607493B4fa4d9bd5';
-export const SOURCIFY_URL = `https://sourcify.dev/server/v2/contract/56/${WATCH_TARGET}`;
+// fields=compilation adds the verified contract's compilation name
+// (~455 B) so F3 can cross-validate it against the on-chain name()
+// from F2 instead of trusting exact_match alone.
+export const sourcifyUrl = (target) =>
+  `https://sourcify.dev/server/v2/contract/56/${target}?fields=compilation`;
+export const SOURCIFY_URL = sourcifyUrl(WATCH_TARGET);
+// F6 activity window. rpc-bsc.48.club serves only the latest 250
+// blocks for eth_getLogs (verified 23 Dec 2026: wider ranges return
+// "only the latest 200 blocks are served"). We query 200, not 250:
+// the eth_blockNumber anchor and the getLogs call are seconds apart
+// over the mixnet, and a 250-block window anchored at the older
+// block falls out of the served range before the query lands
+// (observed live 23 Dec 2026). 200 leaves ~50 blocks of margin.
+export const LOG_WINDOW_BLOCKS = Number(process.env.LOG_WINDOW_BLOCKS || 200);
 export const PRICE_URL =
   'https://api.dexscreener.com/latest/dex/pairs/bsc/0x172fcd41e0913e95784454622d1c3724f546f849'; // WBNB/USDT
 export const PRICE_FALLBACK_URL =
@@ -46,7 +59,7 @@ export const PRODUCT_FLOWS = [
   { id: 'F3-sourcify', label: 'Sourcify source verification', url: SOURCIFY_URL },
   { id: 'F4-price', label: 'WBNB/USDT price (DexScreener)', url: PRICE_URL },
   { id: 'F5-eth_getBalance', label: 'BSC RPC eth_getBalance (watch target)', url: BSC_RPC_URL },
-  { id: 'F6-eth_getLogs', label: 'BSC RPC eth_getLogs Transfer (latest block)', url: BSC_LOGS_RPC_URL },
+  { id: 'F6-eth_getLogs', label: 'BSC RPC eth_getLogs Transfer (latest 200 blocks)', url: BSC_LOGS_RPC_URL },
   { id: 'F7-eth_gasPrice', label: 'BSC RPC eth_gasPrice', url: BSC_RPC_URL },
 ];
 

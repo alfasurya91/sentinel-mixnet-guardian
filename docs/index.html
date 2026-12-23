@@ -287,15 +287,19 @@
   <div class="hero">
     <div>
       <span class="kicker"><span class="dot" aria-hidden="true"></span>BNB Chain Privacy Hackathon · Nym track</span>
-      <h1>Every check goes through the mixnet.<br><span class="thin">Or it doesn't go at all.</span></h1>
+      <h1>No clearnet code path for product flows.<br><span class="thin">Exit IP proven, then re-proven.</span></h1>
       <p class="lede">AI agents and wallet tooling phone home constantly — RPC <code>eth_call</code>s,
         source-verification lookups, price APIs. Each one leaks your IP and timing to a third party.
         Sentinel routes its <strong>six</strong> verification flows through the Nym mixnet
-        (<code>@nymproject/mix-fetch</code>). The tunnel exit IP is proven different from baseline
-        before the first flow and re-proven every 3 flows — per-flow routing itself is delegated
-        to mix-fetch, and we say so.</p>
-      <p class="lede">If the tunnel cannot be proven, the guardian <span class="blk">BLOCKs</span>.
-        There is no clearnet fallback code path for product flows.</p>
+        (<code>@nymproject/mix-fetch</code>) via a fail-closed transport: product flows have no
+        clearnet code path. The tunnel exit IP is proven different from baseline before the first
+        flow and re-proven every 3 product requests — per-flow routing itself is delegated to
+        mix-fetch, and we say so. Empty evidence (zero balance, zero recent logs) is
+        <strong>INCONCLUSIVE</strong>, never a pass.</p>
+      <p class="lede">If the tunnel cannot be proven or a check fails, the guardian
+        <span class="blk">BLOCKs</span>. If evidence is empty, it verdicts
+        <strong>INCONCLUSIVE</strong> and the wallet hook still refuses. ALLOW is earned only
+        when every check conclusively passes.</p>
       <div class="hero-cta">
         <a class="btn primary" href="#run">Run the guardian</a>
         <a class="btn ghost" href="#evidence">See the measured evidence</a>
@@ -307,25 +311,25 @@
       <div class="term-head">
         <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
         <span>npm run demo — live run · 23 Dec 2026</span>
-        <span class="verdict-big">ALLOW</span>
+        <span class="verdict-big">INCONCLUSIVE</span>
       </div>
       <div class="term-body">
         <div class="ip-swap">
           <div class="ip-box"><div class="lbl">Baseline (local cache)</div><div class="ip">104.29.200.238</div></div>
           <div class="ip-arrow" aria-hidden="true">→</div>
-          <div class="ip-box exit"><div class="lbl">Mixnet exit</div><div class="ip">209.200.246.179</div></div>
+          <div class="ip-box exit"><div class="lbl">Mixnet exit</div><div class="ip">185.246.188.208</div></div>
         </div>
-        <div class="row"><span class="k">tunnel proof</span><span class="v"><span class="ok">proven ×2</span> · exit ≠ baseline · re-proof before F5</span></div>
-        <div class="row"><span class="k">F2 eth_call</span><span class="v">name() = <span class="amber">"Agent Ape Club"</span> · 5,565 ms</span></div>
-        <div class="row"><span class="k">F3 Sourcify</span><span class="v"><span class="ok">exact_match</span> · 4,742 ms</span></div>
-        <div class="row"><span class="k">F4 price</span><span class="v">WBNB <span class="amber">$451.05</span> · 6,079 ms</span></div>
-        <div class="row"><span class="k">F5 getBalance</span><span class="v">0 BNB · 555 ms</span></div>
-        <div class="row"><span class="k">F6 getLogs</span><span class="v">0 Transfer logs (latest block) · 9,534 ms</span></div>
-        <div class="row"><span class="k">F7 gasPrice</span><span class="v">0.05 gwei · 789 ms</span></div>
+        <div class="row"><span class="k">tunnel proof</span><span class="v"><span class="ok">proven ×3</span> · exit ≠ baseline · re-proof every 3 requests</span></div>
+        <div class="row"><span class="k">F2 eth_call</span><span class="v"><span class="ok">pass</span> · name() = <span class="amber">"Agent Ape Club"</span> · 5,191 ms</span></div>
+        <div class="row"><span class="k">F3 Sourcify</span><span class="v"><span class="ok">pass</span> · exact_match + name cross-check ✓ · 6,613 ms</span></div>
+        <div class="row"><span class="k">F4 price</span><span class="v"><span class="ok">pass</span> · WBNB <span class="amber">$451.38</span> · 5,963 ms</span></div>
+        <div class="row"><span class="k">F5 getBalance</span><span class="v"><span class="amber">inconclusive</span> · 0 BNB = empty evidence · 817 ms</span></div>
+        <div class="row"><span class="k">F6 getLogs</span><span class="v"><span class="amber">inconclusive</span> · 0 Transfer logs / 200 blocks · 847 ms</span></div>
+        <div class="row"><span class="k">F7 gasPrice</span><span class="v"><span class="ok">pass</span> · 0.05 gwei · 833 ms</span></div>
         <div class="row"><span class="k">productClearnet</span><span class="v"><span class="ok">0</span> requests</span></div>
         <div class="row"><span class="k">watch target</span><span class="v" title="0x31da612e74db1751f0B474b4607493B4fa4d9bd5">0x31da…9bd5</span></div>
       </div>
-      <div class="term-foot">Cold first-request latencies shown — warm requests run ~0.6–1.1 s (see latency chart). Source: <span class="mono">evidence/routing-report.md</span> + <span class="mono">evidence/last-run.json</span>.</div>
+      <div class="term-foot">4 pass / 2 inconclusive / 0 fail — empty evidence never earns ALLOW, so the wallet hook refused a real BSC testnet read (<span class="mono">evidence/gated-action-transcript.txt</span>). Source: <span class="mono">evidence/routing-report.md</span> + <span class="mono">evidence/last-run.json</span>.</div>
     </div>
   </div>
 
@@ -369,8 +373,8 @@
 
   <!-- headline stats -->
   <div class="stats" aria-label="Headline measured results">
-    <div class="stat hero-stat"><div class="n">0</div><div class="l">product clearnet requests — in every run, including failures</div></div>
-    <div class="stat"><div class="n">5<small>/5</small></div><div class="l">mixnet success on proof + F2–F4 in the 22 Dec spike (F5–F7 added 23 Dec)</div></div>
+    <div class="stat hero-stat"><div class="n">0</div><div class="l">product clearnet requests in logged runs (per-flow routing delegated to mix-fetch — see caveats)</div></div>
+    <div class="stat"><div class="n">5<small>/5</small></div><div class="l">mixnet success per flow: F2–F4 cold spike 22 Dec, F5–F7 warm spike 23 Dec</div></div>
     <div class="stat"><div class="n">20<small>/20</small></div><div class="l">stability requests · p50 0.90 s · p95 9.11 s</div></div>
     <div class="stat"><div class="n">3<small>/3</small></div><div class="l">cold pipelines across 3 allowlisted gateways</div></div>
     <div class="stat"><div class="n">3<small>/3</small></div><div class="l"><code>eth_call</code> results byte-identical to clearnet</div></div>
@@ -380,13 +384,13 @@
   <section id="verdict">
     <div class="sec-head">
       <h2>Fail-closed verdict logic</h2>
-      <p>ALLOW is earned, never assumed. One failed condition — including a proof timeout — and the
-        guardian blocks instead of leaking. Try flipping the switches: that is exactly the logic in
-        <code>src/agent.mjs</code>.</p>
+      <p>ALLOW is earned, never assumed. A failed check or proof timeout BLOCKs; empty evidence
+        (zero balance, zero recent logs) is INCONCLUSIVE and the hook still refuses. Try flipping
+        the switches: that is exactly the logic in <code>src/agent.mjs</code>.</p>
     </div>
     <div class="grid-2">
       <div class="panel">
-        <div class="diagram" role="img" aria-label="Verdict flow: baseline echo, tunnel setup, mixnet proof, then six checks must all pass for ALLOW; anything else is BLOCK.">
+        <div class="diagram" role="img" aria-label="Verdict flow: baseline echo, tunnel setup, mixnet proof, then six checks: all pass for ALLOW, empty evidence INCONCLUSIVE, any fail BLOCK.">
           <div class="node"><div class="t">Baseline IP <span class="mono" style="color:var(--faint)">(24h local cache)</span></div>
             <div class="d">IP<sub>A</sub> from cache — clearnet echo only when stale, providers rotate</div></div>
           <div class="connector"></div>
@@ -398,18 +402,18 @@
           <div class="connector"></div>
           <div class="checks-row">
             <div class="check-node"><div class="t">F2 · eth_call</div><div class="d">BSC RPC via mixnet</div></div>
-            <div class="check-node"><div class="t">F3 · Sourcify</div><div class="d"><code>exact_match</code> required</div></div>
+            <div class="check-node"><div class="t">F3 · Sourcify</div><div class="d"><code>exact_match</code> + name cross-check vs F2</div></div>
             <div class="check-node"><div class="t">F4 · price</div><div class="d">WBNB/USDT via mixnet</div></div>
-            <div class="check-node"><div class="t">F5 · getBalance</div><div class="d">watch target via mixnet</div></div>
-            <div class="check-node"><div class="t">F6 · getLogs</div><div class="d">Transfer, latest block</div></div>
+            <div class="check-node"><div class="t">F5 · getBalance</div><div class="d">zero balance = inconclusive</div></div>
+            <div class="check-node"><div class="t">F6 · getLogs</div><div class="d">Transfer, latest 200 blocks; zero = inconclusive</div></div>
             <div class="check-node"><div class="t">F7 · gasPrice</div><div class="d">fee check via mixnet</div></div>
           </div>
           <div class="and-badge">— ALL MUST PASS · productClearnet = 0 —</div>
           <div class="outcomes">
             <div class="outcome allow"><div class="big">ALLOW</div>
               <div class="d">proof holds + all checks pass<br><code>guard</code> exits 0</div></div>
-            <div class="outcome block"><div class="big">BLOCK</div>
-              <div class="d">anything else — no clearnet retry,<br>ever</div></div>
+            <div class="outcome block"><div class="big">INCONCLUSIVE / BLOCK</div>
+              <div class="d">empty evidence or any fail — hook refuses,<br>no clearnet retry, ever</div></div>
           </div>
         </div>
       </div>
@@ -425,7 +429,7 @@
         <label>
           <input type="checkbox" id="sim-checks" checked>
           <span><span class="lab-t">All guardian checks pass</span><br>
-          <span class="lab-d">F2 eth_call · F3 exact_match · F4 price</span></span>
+          <span class="lab-d">F2–F7 conclusive (empty balance/logs = inconclusive)</span></span>
         </label>
         <label>
           <input type="checkbox" id="sim-leak" class="danger">
@@ -438,8 +442,10 @@
         </div>
         <p style="margin-top:16px">Verified in the spike fail-closed A/B/C: pre-proof block, dead-endpoint
           block with <strong style="color:var(--text)">no clearnet retry</strong>, and recovery after a
-          block — <code>productClearnet: 0</code> throughout. 10 offline tests pin these invariants
-          (<code>npm test</code>).</p>
+          block — <code>productClearnet: 0</code> throughout. 13 offline tests pin these invariants,
+          including inconclusive-on-empty (<code>npm test</code>). Live against the default target the
+          verdict is currently INCONCLUSIVE (0 BNB, 0 recent logs) — ALLOW is demonstrated in tests,
+          not yet live against this target.</p>
       </div>
     </div>
   </section>
@@ -449,8 +455,8 @@
     <div class="sec-head">
       <h2>Flow map — 6 product flows via mixnet (F1 is proof, not product)</h2>
       <p>Six product flows forced through <code>guardedFetch</code> (fail-closed), plus the F1
-        echo proof (re-run every 3 flows). F2–F4 counts: 22 Dec spike, n=5. F5–F7: added
-        23 Dec, latest live run n=1.</p>
+        echo proof (re-run every 3 product requests). F2–F4 counts: 22 Dec cold spike, n=5.
+        F5–F7: 23 Dec warm-tunnel spike, n=5 (<span class="mono">evidence/spike-f5f7.md</span>).</p>
     </div>
     <div class="lanes">
       <div class="lane baseline">
@@ -465,7 +471,7 @@
         <div><div class="fid">F1</div><div class="fname">Echo IP — tunnel proof</div></div>
         <div>
           <div class="lane-track" aria-hidden="true"><span class="hop" style="left:18%">1</span><span class="hop" style="left:50%">2</span><span class="hop" style="left:82%">3</span></div>
-          <div class="fdesc">Echo through the tunnel, before F2 and again before F5. ALLOW is impossible until the exit IP is proven different; a failed re-proof revokes proof and BLOCKs.</div>
+          <div class="fdesc">Echo through the tunnel, before F2 and re-proven every 3 product requests. ALLOW is impossible until the exit IP is proven different; a failed re-proof revokes proof and BLOCKs.</div>
         </div>
         <div class="fstat"><div class="score">5/5</div><div class="sub">p50 954 ms</div></div>
       </div>
@@ -481,7 +487,7 @@
         <div><div class="fid">F3</div><div class="fname">Sourcify verification</div></div>
         <div>
           <div class="lane-track" aria-hidden="true"><span class="hop" style="left:18%">1</span><span class="hop" style="left:50%">2</span><span class="hop" style="left:82%">3</span></div>
-          <div class="fdesc">Source-verification lookup via mixnet; the check passes only on <code>exact_match</code>.</div>
+          <div class="fdesc">Source verification via mixnet, cross-validated: <code>exact_match</code> + response identity (this address, chain 56) + compilation name matching the on-chain <code>name()</code> from F2. Name mismatch = inconclusive.</div>
         </div>
         <div class="fstat"><div class="score">5/5</div><div class="sub">p50 901 ms</div></div>
       </div>
@@ -489,7 +495,7 @@
         <div><div class="fid">F4</div><div class="fname">WBNB/USDT price</div></div>
         <div>
           <div class="lane-track" aria-hidden="true"><span class="hop" style="left:18%">1</span><span class="hop" style="left:50%">2</span><span class="hop" style="left:82%">3</span></div>
-          <div class="fdesc">DexScreener via mixnet (CoinGecko fallback, also via mixnet) — live run 23 Dec: $451.05.</div>
+          <div class="fdesc">DexScreener via mixnet (CoinGecko fallback, also via mixnet) — live run 23 Dec: $451.38.</div>
         </div>
         <div class="fstat"><div class="score">5/5</div><div class="sub">p50 789 ms</div></div>
       </div>
@@ -497,17 +503,17 @@
         <div><div class="fid">F5</div><div class="fname">BSC RPC eth_getBalance</div></div>
         <div>
           <div class="lane-track" aria-hidden="true"><span class="hop" style="left:18%">1</span><span class="hop" style="left:50%">2</span><span class="hop" style="left:82%">3</span></div>
-          <div class="fdesc">Watch-target balance via mixnet — the pre-action check wallets normally leak to an RPC provider.</div>
+          <div class="fdesc">Watch-target balance via mixnet — the pre-action check wallets normally leak to an RPC provider. Zero balance is <strong>inconclusive</strong>, never a pass.</div>
         </div>
-        <div class="fstat"><div class="score">1/1</div><div class="sub">555 ms · 23 Dec</div></div>
+        <div class="fstat"><div class="score">5/5</div><div class="sub">p50 898 ms · spike 23 Dec</div></div>
       </div>
       <div class="lane">
         <div><div class="fid">F6</div><div class="fname">BSC RPC eth_getLogs</div></div>
         <div>
           <div class="lane-track" aria-hidden="true"><span class="hop" style="left:18%">1</span><span class="hop" style="left:50%">2</span><span class="hop" style="left:82%">3</span></div>
-          <div class="fdesc">Transfer logs for the target, latest block, via a logs-capable public BSC endpoint (bsc-dataseed rejects getLogs).</div>
+          <div class="fdesc">Transfer logs for the target, latest 200 blocks, via a logs-capable public BSC endpoint (bsc-dataseed rejects getLogs; endpoint serves 250, we query 200 for mixnet-latency margin). Zero logs is <strong>inconclusive</strong>.</div>
         </div>
-        <div class="fstat"><div class="score">1/1</div><div class="sub">9,534 ms · 23 Dec</div></div>
+        <div class="fstat"><div class="score">5/5</div><div class="sub">p50 997 ms · spike 23 Dec</div></div>
       </div>
       <div class="lane">
         <div><div class="fid">F7</div><div class="fname">BSC RPC eth_gasPrice</div></div>
@@ -515,7 +521,7 @@
           <div class="lane-track" aria-hidden="true"><span class="hop" style="left:18%">1</span><span class="hop" style="left:50%">2</span><span class="hop" style="left:82%">3</span></div>
           <div class="fdesc">Fee check via mixnet before any wallet action.</div>
         </div>
-        <div class="fstat"><div class="score">1/1</div><div class="sub">789 ms · 23 Dec</div></div>
+        <div class="fstat"><div class="score">5/5</div><div class="sub">p50 939 ms · spike 23 Dec</div></div>
       </div>
     </div>
   </section>
@@ -622,23 +628,23 @@
 
     <div class="tbl-wrap" style="margin-top:16px">
       <table>
-        <caption>Routing report — latest live run, 23 Dec 2026 · verdict ALLOW
-          <span class="cap-sub">Tunnel proof ×2 (initial + re-proof): baseline <span class="mono">104.29.200.238</span> (cache, 0 clearnet) → mixnet exit <span class="mono">209.200.246.179</span>. Coverage 6/6 product flows via mixnet, product clearnet 0, bypass detected: false. (<span class="mono">evidence/routing-report.md</span>)</span>
+        <caption>Routing report — latest live run, 23 Dec 2026 · verdict INCONCLUSIVE (4 pass / 2 inconclusive / 0 fail)
+          <span class="cap-sub">Tunnel proof ×3 (initial + re-proofs): baseline <span class="mono">104.29.200.238</span> (cache, 0 clearnet) → mixnet exit <span class="mono">185.246.188.208</span>. Coverage 6/6 product flows via mixnet, product clearnet 0, bypass detected: false. Empty F5/F6 evidence ⇒ INCONCLUSIVE, hook refused a BSC testnet read. (<span class="mono">evidence/routing-report.md</span>)</span>
         </caption>
         <thead>
           <tr><th>Flow</th><th>Result</th><th class="num">Latency</th><th>Blocked</th></tr>
         </thead>
         <tbody>
-          <tr><td><span class="flow-id">F1</span> echo proof ×2</td><td>exit IP proven ≠ baseline (initial + re-proof)</td><td class="num">5,782 / 812 ms</td><td><span class="pill grey">0</span></td></tr>
-          <tr><td><span class="flow-id">F2</span> eth_call</td><td>name() = “Agent Ape Club”</td><td class="num">5,565 ms</td><td><span class="pill grey">0</span></td></tr>
-          <tr><td><span class="flow-id">F3</span> Sourcify</td><td>exact_match</td><td class="num">4,742 ms</td><td><span class="pill grey">0</span></td></tr>
-          <tr><td><span class="flow-id">F4</span> price</td><td>WBNB $451.05</td><td class="num">6,079 ms</td><td><span class="pill grey">0</span></td></tr>
-          <tr><td><span class="flow-id">F5</span> getBalance</td><td>0 BNB</td><td class="num">555 ms</td><td><span class="pill grey">0</span></td></tr>
-          <tr><td><span class="flow-id">F6</span> getLogs</td><td>0 Transfer logs (latest block)</td><td class="num">9,534 ms</td><td><span class="pill grey">0</span></td></tr>
-          <tr><td><span class="flow-id">F7</span> gasPrice</td><td>0.05 gwei</td><td class="num">789 ms</td><td><span class="pill grey">0</span></td></tr>
+          <tr><td><span class="flow-id">F1</span> echo proof ×3</td><td>exit IP proven ≠ baseline (initial + re-proofs)</td><td class="num">7,375 ms initial</td><td><span class="pill grey">0</span></td></tr>
+          <tr><td><span class="flow-id">F2</span> eth_call</td><td>pass · name() = “Agent Ape Club”</td><td class="num">5,191 ms</td><td><span class="pill grey">0</span></td></tr>
+          <tr><td><span class="flow-id">F3</span> Sourcify</td><td>pass · exact_match + name cross-check</td><td class="num">6,613 ms</td><td><span class="pill grey">0</span></td></tr>
+          <tr><td><span class="flow-id">F4</span> price</td><td>pass · WBNB $451.38</td><td class="num">5,963 ms</td><td><span class="pill grey">0</span></td></tr>
+          <tr><td><span class="flow-id">F5</span> getBalance</td><td>inconclusive · 0 BNB (empty evidence)</td><td class="num">817 ms</td><td><span class="pill grey">0</span></td></tr>
+          <tr><td><span class="flow-id">F6</span> getLogs</td><td>inconclusive · 0 Transfer logs / 200 blocks</td><td class="num">847 ms</td><td><span class="pill grey">0</span></td></tr>
+          <tr><td><span class="flow-id">F7</span> gasPrice</td><td>pass · 0.05 gwei</td><td class="num">833 ms</td><td><span class="pill grey">0</span></td></tr>
         </tbody>
       </table>
-      <div class="tbl-note">Single cold run (n=1 per flow) — these are first-request latencies, not the warm p50s above.</div>
+      <div class="tbl-note">Single cold run (n=1 per flow) — first-request latencies. Warm spike 23 Dec (n=5, <span class="mono">evidence/spike-f5f7.md</span>): F5 p50 898 ms, F6 p50 997 ms, F7 p50 939 ms, all 5/5 via mixnet, every run INCONCLUSIVE 4P/2I/0F.</div>
     </div>
   </section>
 
@@ -668,6 +674,14 @@
         every 3 flows, revoking proof on failure.</p>
     </div>
     <div class="caveat">
+      <h3>Empty evidence is inconclusive — including right now</h3>
+      <p>The default watch target holds <strong>0 BNB</strong> and had <strong>0 Transfer logs</strong>
+        in the latest 200 blocks, so F5/F6 are inconclusive and the live verdict is
+        <strong>INCONCLUSIVE</strong>, not ALLOW. The wallet hook refused a real BSC testnet read on
+        that verdict (<span class="mono">evidence/gated-action-transcript.txt</span>). ALLOW is
+        demonstrated in offline tests; a funded, active target is needed for a live ALLOW.</p>
+    </div>
+    <div class="caveat">
       <h3>Read-only, by design</h3>
       <p>The guardian never signs or sends transactions. <code>guard</code> mode (exit 0 only on
         ALLOW) is the integration point for a wallet or agent hook. mix-fetch does not support
@@ -690,20 +704,20 @@ git clone https://github.com/alfasurya91/sentinel-mixnet-guardian
 <span class="p">cd</span> sentinel-mixnet-guardian
 npm install
 
-<span class="c"># 10 offline tests: fail-closed, re-proof, baseline cache, report</span>
+<span class="c"># 13 offline tests: fail-closed, re-proof, inconclusive-on-empty, report</span>
 npm test
 
 <span class="c"># live: tunnel + proof + guardian checks + routing report</span>
 npm run demo
 
 <span class="c"># same, but exit 0 only on ALLOW (wallet-hook friendly)</span>
-npm run guard   <span class="g"># → ALLOW / BLOCK</span></pre>
+npm run guard   <span class="g"># → ALLOW / INCONCLUSIVE / BLOCK (exit 0 only on ALLOW)</span></pre>
     </div>
     <div class="run-notes">
       <div class="panel mini"><h3>Point it at your contract</h3>
         <p><code>WATCH_TARGET=0x… BSC_RPC_URL=https://… npm run demo</code> overrides the default BSC watch target.</p></div>
       <div class="panel mini"><h3>Hook it into a wallet</h3>
-        <p>Gate any sensitive action on <code>npm run guard</code> exiting 0. Non-zero means BLOCK — do not proceed.</p></div>
+        <p>Gate any sensitive action on <code>npm run guard</code> exiting 0. Non-zero means BLOCK or INCONCLUSIVE — do not proceed.</p></div>
       <div class="panel mini"><h3>Audit the evidence</h3>
         <p>Reports in <code>evidence/</code> are generated from real run logs, never hand-written numbers.</p></div>
     </div>
@@ -737,7 +751,7 @@ npm run guard   <span class="g"># → ALLOW / BLOCK</span></pre>
     function render() {
       var reasons = [];
       if (!proof.checked) reasons.push('tunnel proof does not hold');
-      if (!checks.checked) reasons.push('a guardian check failed');
+      if (!checks.checked) reasons.push('a check failed or evidence is empty (inconclusive)');
       if (leak.checked) reasons.push('productClearnet > 0 (bypass)');
       if (reasons.length === 0) {
         out.classList.remove('blocked');
@@ -745,8 +759,8 @@ npm run guard   <span class="g"># → ALLOW / BLOCK</span></pre>
         why.textContent = 'Proof holds, checks pass, productClearnet = 0.';
       } else {
         out.classList.add('blocked');
-        big.textContent = 'BLOCK';
-        why.textContent = 'Blocked: ' + reasons.join(' · ') + '. No clearnet fallback.';
+        big.textContent = 'NOT ALLOW';
+        why.textContent = 'Refused: ' + reasons.join(' · ') + '. Guard exits non-zero; no clearnet fallback.';
       }
     }
     [proof, checks, leak].forEach(function (el) { el.addEventListener('change', render); });

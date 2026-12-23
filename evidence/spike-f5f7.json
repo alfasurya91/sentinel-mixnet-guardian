@@ -1,0 +1,827 @@
+{
+  "kind": "sentinel-spike-f5f7",
+  "generatedAt": "2026-12-23T07:24:20.983Z",
+  "note": "Warm-tunnel repeated guardian runs (setup + initial proof once). F2-F4 n=5 evidence is the 22 Dec 2026 cold spike (evidence/routing-report-v0.md); this spike gives F5-F7 n=5 on the same terms. Check status pass/fail/inconclusive is recorded per run; empty evidence is inconclusive, not a pass.",
+  "gateway": "nym-exit.nl-4.silentriver.foo",
+  "setupMs": 13947,
+  "baselineSource": "cache",
+  "mixnetExitIp": "176.97.192.38",
+  "counts": {
+    "mixnet": 47,
+    "baselineClearnet": 0,
+    "baselineCache": 1,
+    "productClearnet": 0,
+    "blocked": 0,
+    "proofs": 12
+  },
+  "flows": [
+    {
+      "flow": "F2-eth_call",
+      "attempts": 5,
+      "mixnetSuccess": 5,
+      "blocked": 0,
+      "latencyMs": {
+        "min": 849,
+        "p50": 1053,
+        "p95": 9492,
+        "max": 9492,
+        "n": 5
+      }
+    },
+    {
+      "flow": "F3-sourcify",
+      "attempts": 5,
+      "mixnetSuccess": 5,
+      "blocked": 0,
+      "latencyMs": {
+        "min": 815,
+        "p50": 892,
+        "p95": 7182,
+        "max": 7182,
+        "n": 5
+      }
+    },
+    {
+      "flow": "F4-price",
+      "attempts": 5,
+      "mixnetSuccess": 5,
+      "blocked": 0,
+      "latencyMs": {
+        "min": 942,
+        "p50": 1184,
+        "p95": 7082,
+        "max": 7082,
+        "n": 5
+      }
+    },
+    {
+      "flow": "F5-eth_getBalance",
+      "attempts": 5,
+      "mixnetSuccess": 5,
+      "blocked": 0,
+      "latencyMs": {
+        "min": 636,
+        "p50": 898,
+        "p95": 1113,
+        "max": 1113,
+        "n": 5
+      }
+    },
+    {
+      "flow": "F6-eth_getLogs",
+      "attempts": 5,
+      "mixnetSuccess": 5,
+      "blocked": 0,
+      "latencyMs": {
+        "min": 725,
+        "p50": 997,
+        "p95": 1212,
+        "max": 1212,
+        "n": 5
+      }
+    },
+    {
+      "flow": "F7-eth_gasPrice",
+      "attempts": 5,
+      "mixnetSuccess": 5,
+      "blocked": 0,
+      "latencyMs": {
+        "min": 879,
+        "p50": 939,
+        "p95": 1068,
+        "max": 1068,
+        "n": 5
+      }
+    }
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "verdict": "INCONCLUSIVE",
+      "checksSummary": {
+        "pass": 4,
+        "fail": 0,
+        "inconclusive": 2,
+        "total": 6
+      },
+      "checks": [
+        {
+          "id": "F2-eth_call",
+          "status": "pass",
+          "detail": {
+            "ms": 9492,
+            "status": 200,
+            "contractName": "Agent Ape Club"
+          }
+        },
+        {
+          "id": "F3-sourcify",
+          "status": "pass",
+          "detail": {
+            "ms": 7182,
+            "status": 200,
+            "match": "exact_match",
+            "sourcifyName": "AgentApeClub",
+            "onchainName": "Agent Ape Club",
+            "nameCrossCheck": "pass",
+            "identityOk": true
+          }
+        },
+        {
+          "id": "F4-price",
+          "status": "pass",
+          "detail": {
+            "ms": 7082,
+            "status": 200,
+            "wbnbUsd": "452.47"
+          }
+        },
+        {
+          "id": "F5-eth_getBalance",
+          "status": "inconclusive",
+          "detail": {
+            "ms": 900,
+            "status": 200,
+            "balanceWei": "0",
+            "balanceBnb": 0,
+            "reason": "zero balance: empty evidence, not a pass"
+          }
+        },
+        {
+          "id": "F6-eth_getLogs",
+          "status": "inconclusive",
+          "detail": {
+            "ms": 1093,
+            "status": 200,
+            "transferLogsInWindow": 0,
+            "windowBlocks": 200,
+            "fromBlock": 140983953,
+            "toBlock": 140984152,
+            "reason": "zero Transfer logs in latest 200 blocks: weak evidence, not a pass"
+          }
+        },
+        {
+          "id": "F7-eth_gasPrice",
+          "status": "pass",
+          "detail": {
+            "ms": 1022,
+            "status": 200,
+            "gasPriceWei": "50000000",
+            "gasPriceGwei": 0.05
+          }
+        }
+      ],
+      "transportLog": [
+        {
+          "flow": "F2-eth_call",
+          "transport": "mixnet",
+          "ms": 9492,
+          "status": 200,
+          "bytes": 230
+        },
+        {
+          "flow": "F3-sourcify",
+          "transport": "mixnet",
+          "ms": 7182,
+          "status": 200,
+          "bytes": 455
+        },
+        {
+          "flow": "F4-price",
+          "transport": "mixnet",
+          "ms": 7082,
+          "status": 200,
+          "bytes": 1760
+        },
+        {
+          "flow": "F1-echo-reproof",
+          "transport": "mixnet",
+          "ms": 927,
+          "status": 200,
+          "ip": "176.97.192.38",
+          "proven": true
+        },
+        {
+          "flow": "F5-eth_getBalance",
+          "transport": "mixnet",
+          "ms": 900,
+          "status": 200,
+          "bytes": 39
+        },
+        {
+          "flow": "F6-blockNumber",
+          "transport": "mixnet",
+          "ms": 7030,
+          "status": 200,
+          "bytes": 46
+        },
+        {
+          "flow": "F6-eth_getLogs",
+          "transport": "mixnet",
+          "ms": 1093,
+          "status": 200,
+          "bytes": 37
+        },
+        {
+          "flow": "F1-echo-reproof",
+          "transport": "mixnet",
+          "ms": 1131,
+          "status": 200,
+          "ip": "176.97.192.38",
+          "proven": true
+        },
+        {
+          "flow": "F7-eth_gasPrice",
+          "transport": "mixnet",
+          "ms": 1022,
+          "status": 200,
+          "bytes": 45
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "verdict": "INCONCLUSIVE",
+      "checksSummary": {
+        "pass": 4,
+        "fail": 0,
+        "inconclusive": 2,
+        "total": 6
+      },
+      "checks": [
+        {
+          "id": "F2-eth_call",
+          "status": "pass",
+          "detail": {
+            "ms": 1385,
+            "status": 200,
+            "contractName": "Agent Ape Club"
+          }
+        },
+        {
+          "id": "F3-sourcify",
+          "status": "pass",
+          "detail": {
+            "ms": 887,
+            "status": 200,
+            "match": "exact_match",
+            "sourcifyName": "AgentApeClub",
+            "onchainName": "Agent Ape Club",
+            "nameCrossCheck": "pass",
+            "identityOk": true
+          }
+        },
+        {
+          "id": "F4-price",
+          "status": "pass",
+          "detail": {
+            "ms": 1217,
+            "status": 200,
+            "wbnbUsd": "452.029"
+          }
+        },
+        {
+          "id": "F5-eth_getBalance",
+          "status": "inconclusive",
+          "detail": {
+            "ms": 636,
+            "status": 200,
+            "balanceWei": "0",
+            "balanceBnb": 0,
+            "reason": "zero balance: empty evidence, not a pass"
+          }
+        },
+        {
+          "id": "F6-eth_getLogs",
+          "status": "inconclusive",
+          "detail": {
+            "ms": 1212,
+            "status": 200,
+            "transferLogsInWindow": 0,
+            "windowBlocks": 200,
+            "fromBlock": 140983972,
+            "toBlock": 140984171,
+            "reason": "zero Transfer logs in latest 200 blocks: weak evidence, not a pass"
+          }
+        },
+        {
+          "id": "F7-eth_gasPrice",
+          "status": "pass",
+          "detail": {
+            "ms": 939,
+            "status": 200,
+            "gasPriceWei": "50000000",
+            "gasPriceGwei": 0.05
+          }
+        }
+      ],
+      "transportLog": [
+        {
+          "flow": "F2-eth_call",
+          "transport": "mixnet",
+          "ms": 1385,
+          "status": 200,
+          "bytes": 230
+        },
+        {
+          "flow": "F3-sourcify",
+          "transport": "mixnet",
+          "ms": 887,
+          "status": 200,
+          "bytes": 455
+        },
+        {
+          "flow": "F1-echo-reproof",
+          "transport": "mixnet",
+          "ms": 833,
+          "status": 200,
+          "ip": "176.97.192.38",
+          "proven": true
+        },
+        {
+          "flow": "F4-price",
+          "transport": "mixnet",
+          "ms": 1217,
+          "status": 200,
+          "bytes": 1766
+        },
+        {
+          "flow": "F5-eth_getBalance",
+          "transport": "mixnet",
+          "ms": 636,
+          "status": 200,
+          "bytes": 39
+        },
+        {
+          "flow": "F6-blockNumber",
+          "transport": "mixnet",
+          "ms": 803,
+          "status": 200,
+          "bytes": 46
+        },
+        {
+          "flow": "F1-echo-reproof",
+          "transport": "mixnet",
+          "ms": 973,
+          "status": 200,
+          "ip": "176.97.192.38",
+          "proven": true
+        },
+        {
+          "flow": "F6-eth_getLogs",
+          "transport": "mixnet",
+          "ms": 1212,
+          "status": 200,
+          "bytes": 37
+        },
+        {
+          "flow": "F7-eth_gasPrice",
+          "transport": "mixnet",
+          "ms": 939,
+          "status": 200,
+          "bytes": 45
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "verdict": "INCONCLUSIVE",
+      "checksSummary": {
+        "pass": 4,
+        "fail": 0,
+        "inconclusive": 2,
+        "total": 6
+      },
+      "checks": [
+        {
+          "id": "F2-eth_call",
+          "status": "pass",
+          "detail": {
+            "ms": 1053,
+            "status": 200,
+            "contractName": "Agent Ape Club"
+          }
+        },
+        {
+          "id": "F3-sourcify",
+          "status": "pass",
+          "detail": {
+            "ms": 815,
+            "status": 200,
+            "match": "exact_match",
+            "sourcifyName": "AgentApeClub",
+            "onchainName": "Agent Ape Club",
+            "nameCrossCheck": "pass",
+            "identityOk": true
+          }
+        },
+        {
+          "id": "F4-price",
+          "status": "pass",
+          "detail": {
+            "ms": 1010,
+            "status": 200,
+            "wbnbUsd": "452.029"
+          }
+        },
+        {
+          "id": "F5-eth_getBalance",
+          "status": "inconclusive",
+          "detail": {
+            "ms": 880,
+            "status": 200,
+            "balanceWei": "0",
+            "balanceBnb": 0,
+            "reason": "zero balance: empty evidence, not a pass"
+          }
+        },
+        {
+          "id": "F6-eth_getLogs",
+          "status": "inconclusive",
+          "detail": {
+            "ms": 997,
+            "status": 200,
+            "transferLogsInWindow": 0,
+            "windowBlocks": 200,
+            "fromBlock": 140983994,
+            "toBlock": 140984193,
+            "reason": "zero Transfer logs in latest 200 blocks: weak evidence, not a pass"
+          }
+        },
+        {
+          "id": "F7-eth_gasPrice",
+          "status": "pass",
+          "detail": {
+            "ms": 912,
+            "status": 200,
+            "gasPriceWei": "50000000",
+            "gasPriceGwei": 0.05
+          }
+        }
+      ],
+      "transportLog": [
+        {
+          "flow": "F2-eth_call",
+          "transport": "mixnet",
+          "ms": 1053,
+          "status": 200,
+          "bytes": 230
+        },
+        {
+          "flow": "F1-echo-reproof",
+          "transport": "mixnet",
+          "ms": 776,
+          "status": 200,
+          "ip": "176.97.192.38",
+          "proven": true
+        },
+        {
+          "flow": "F3-sourcify",
+          "transport": "mixnet",
+          "ms": 815,
+          "status": 200,
+          "bytes": 455
+        },
+        {
+          "flow": "F4-price",
+          "transport": "mixnet",
+          "ms": 1010,
+          "status": 200,
+          "bytes": 1766
+        },
+        {
+          "flow": "F5-eth_getBalance",
+          "transport": "mixnet",
+          "ms": 880,
+          "status": 200,
+          "bytes": 39
+        },
+        {
+          "flow": "F1-echo-reproof",
+          "transport": "mixnet",
+          "ms": 1148,
+          "status": 200,
+          "ip": "176.97.192.38",
+          "proven": true
+        },
+        {
+          "flow": "F6-blockNumber",
+          "transport": "mixnet",
+          "ms": 1197,
+          "status": 200,
+          "bytes": 46
+        },
+        {
+          "flow": "F6-eth_getLogs",
+          "transport": "mixnet",
+          "ms": 997,
+          "status": 200,
+          "bytes": 37
+        },
+        {
+          "flow": "F7-eth_gasPrice",
+          "transport": "mixnet",
+          "ms": 912,
+          "status": 200,
+          "bytes": 45
+        }
+      ]
+    },
+    {
+      "run": 4,
+      "verdict": "INCONCLUSIVE",
+      "checksSummary": {
+        "pass": 4,
+        "fail": 0,
+        "inconclusive": 2,
+        "total": 6
+      },
+      "checks": [
+        {
+          "id": "F2-eth_call",
+          "status": "pass",
+          "detail": {
+            "ms": 849,
+            "status": 200,
+            "contractName": "Agent Ape Club"
+          }
+        },
+        {
+          "id": "F3-sourcify",
+          "status": "pass",
+          "detail": {
+            "ms": 892,
+            "status": 200,
+            "match": "exact_match",
+            "sourcifyName": "AgentApeClub",
+            "onchainName": "Agent Ape Club",
+            "nameCrossCheck": "pass",
+            "identityOk": true
+          }
+        },
+        {
+          "id": "F4-price",
+          "status": "pass",
+          "detail": {
+            "ms": 942,
+            "status": 200,
+            "wbnbUsd": "452.029"
+          }
+        },
+        {
+          "id": "F5-eth_getBalance",
+          "status": "inconclusive",
+          "detail": {
+            "ms": 898,
+            "status": 200,
+            "balanceWei": "0",
+            "balanceBnb": 0,
+            "reason": "zero balance: empty evidence, not a pass"
+          }
+        },
+        {
+          "id": "F6-eth_getLogs",
+          "status": "inconclusive",
+          "detail": {
+            "ms": 725,
+            "status": 200,
+            "transferLogsInWindow": 0,
+            "windowBlocks": 200,
+            "fromBlock": 140984016,
+            "toBlock": 140984215,
+            "reason": "zero Transfer logs in latest 200 blocks: weak evidence, not a pass"
+          }
+        },
+        {
+          "id": "F7-eth_gasPrice",
+          "status": "pass",
+          "detail": {
+            "ms": 1068,
+            "status": 200,
+            "gasPriceWei": "50000000",
+            "gasPriceGwei": 0.05
+          }
+        }
+      ],
+      "transportLog": [
+        {
+          "flow": "F1-echo-reproof",
+          "transport": "mixnet",
+          "ms": 895,
+          "status": 200,
+          "ip": "176.97.192.38",
+          "proven": true
+        },
+        {
+          "flow": "F2-eth_call",
+          "transport": "mixnet",
+          "ms": 849,
+          "status": 200,
+          "bytes": 230
+        },
+        {
+          "flow": "F3-sourcify",
+          "transport": "mixnet",
+          "ms": 892,
+          "status": 200,
+          "bytes": 455
+        },
+        {
+          "flow": "F4-price",
+          "transport": "mixnet",
+          "ms": 942,
+          "status": 200,
+          "bytes": 1766
+        },
+        {
+          "flow": "F1-echo-reproof",
+          "transport": "mixnet",
+          "ms": 2533,
+          "status": 200,
+          "ip": "176.97.192.38",
+          "proven": true
+        },
+        {
+          "flow": "F5-eth_getBalance",
+          "transport": "mixnet",
+          "ms": 898,
+          "status": 200,
+          "bytes": 39
+        },
+        {
+          "flow": "F6-blockNumber",
+          "transport": "mixnet",
+          "ms": 837,
+          "status": 200,
+          "bytes": 46
+        },
+        {
+          "flow": "F6-eth_getLogs",
+          "transport": "mixnet",
+          "ms": 725,
+          "status": 200,
+          "bytes": 37
+        },
+        {
+          "flow": "F1-echo-reproof",
+          "transport": "mixnet",
+          "ms": 792,
+          "status": 200,
+          "ip": "176.97.192.38",
+          "proven": true
+        },
+        {
+          "flow": "F7-eth_gasPrice",
+          "transport": "mixnet",
+          "ms": 1068,
+          "status": 200,
+          "bytes": 45
+        }
+      ]
+    },
+    {
+      "run": 5,
+      "verdict": "INCONCLUSIVE",
+      "checksSummary": {
+        "pass": 4,
+        "fail": 0,
+        "inconclusive": 2,
+        "total": 6
+      },
+      "checks": [
+        {
+          "id": "F2-eth_call",
+          "status": "pass",
+          "detail": {
+            "ms": 965,
+            "status": 200,
+            "contractName": "Agent Ape Club"
+          }
+        },
+        {
+          "id": "F3-sourcify",
+          "status": "pass",
+          "detail": {
+            "ms": 1082,
+            "status": 200,
+            "match": "exact_match",
+            "sourcifyName": "AgentApeClub",
+            "onchainName": "Agent Ape Club",
+            "nameCrossCheck": "pass",
+            "identityOk": true
+          }
+        },
+        {
+          "id": "F4-price",
+          "status": "pass",
+          "detail": {
+            "ms": 1184,
+            "status": 200,
+            "wbnbUsd": "451.81"
+          }
+        },
+        {
+          "id": "F5-eth_getBalance",
+          "status": "inconclusive",
+          "detail": {
+            "ms": 1113,
+            "status": 200,
+            "balanceWei": "0",
+            "balanceBnb": 0,
+            "reason": "zero balance: empty evidence, not a pass"
+          }
+        },
+        {
+          "id": "F6-eth_getLogs",
+          "status": "inconclusive",
+          "detail": {
+            "ms": 967,
+            "status": 200,
+            "transferLogsInWindow": 0,
+            "windowBlocks": 200,
+            "fromBlock": 140984036,
+            "toBlock": 140984235,
+            "reason": "zero Transfer logs in latest 200 blocks: weak evidence, not a pass"
+          }
+        },
+        {
+          "id": "F7-eth_gasPrice",
+          "status": "pass",
+          "detail": {
+            "ms": 879,
+            "status": 200,
+            "gasPriceWei": "50000000",
+            "gasPriceGwei": 0.05
+          }
+        }
+      ],
+      "transportLog": [
+        {
+          "flow": "F2-eth_call",
+          "transport": "mixnet",
+          "ms": 965,
+          "status": 200,
+          "bytes": 230
+        },
+        {
+          "flow": "F3-sourcify",
+          "transport": "mixnet",
+          "ms": 1082,
+          "status": 200,
+          "bytes": 455
+        },
+        {
+          "flow": "F1-echo-reproof",
+          "transport": "mixnet",
+          "ms": 885,
+          "status": 200,
+          "ip": "176.97.192.38",
+          "proven": true
+        },
+        {
+          "flow": "F4-price",
+          "transport": "mixnet",
+          "ms": 1184,
+          "status": 200,
+          "bytes": 1760
+        },
+        {
+          "flow": "F5-eth_getBalance",
+          "transport": "mixnet",
+          "ms": 1113,
+          "status": 200,
+          "bytes": 39
+        },
+        {
+          "flow": "F6-blockNumber",
+          "transport": "mixnet",
+          "ms": 1205,
+          "status": 200,
+          "bytes": 46
+        },
+        {
+          "flow": "F1-echo-reproof",
+          "transport": "mixnet",
+          "ms": 1315,
+          "status": 200,
+          "ip": "176.97.192.38",
+          "proven": true
+        },
+        {
+          "flow": "F6-eth_getLogs",
+          "transport": "mixnet",
+          "ms": 967,
+          "status": 200,
+          "bytes": 37
+        },
+        {
+          "flow": "F7-eth_gasPrice",
+          "transport": "mixnet",
+          "ms": 879,
+          "status": 200,
+          "bytes": 45
+        }
+      ]
+    }
+  ]
+}

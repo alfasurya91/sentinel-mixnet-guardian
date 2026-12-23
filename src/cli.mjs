@@ -1,58 +1,21 @@
 #!/usr/bin/env node
 // CLI: demo | guard | report
 //   demo   — full lifecycle: baseline (cached) → tunnel setup (allowlist
-//            rotation, setup-timeout race) → proof → guardian checks →
+//            selection, setup-timeout race) → proof → guardian checks →
 //            verdict + routing report written to evidence/
-//   guard  — same as demo, exit code 0 only on ALLOW (for wallet hooks)
+//   guard  — same as demo, exit code 0 only on ALLOW (for wallet
+//            hooks). INCONCLUSIVE (empty evidence) and BLOCK both
+//            exit 1: inconclusive never releases a wallet action.
 //   report — regenerate report markdown from evidence/last-run.json
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { ECHO_URLS, GATEWAY_ALLOWLIST } from './config.mjs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { ECHO_URLS } from './config.mjs';
 import { GuardedTransport } from './transport.mjs';
 import { runGuardian } from './agent.mjs';
 import { buildReport, reportMarkdown } from './report.mjs';
+import { root, setupWithRotation, fileBaselineCache } from './setup.mjs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SETUP_TIMEOUT_MS = Number(process.env.SETUP_TIMEOUT_MS || 120_000);
-
-async function setupWithRotation(setupMixTunnel) {
-  const start = Math.floor(Math.random() * GATEWAY_ALLOWLIST.length);
-  const order = GATEWAY_ALLOWLIST.map((_, i) => GATEWAY_ALLOWLIST[(start + i) % GATEWAY_ALLOWLIST.length]);
-  let lastError;
-  for (const gw of order) {
-    const t = performance.now();
-    try {
-      await Promise.race([
-        setupMixTunnel({ preferredGateway: gw.id }),
-        new Promise((_, reject) =>
-          setTimeout(() => reject(new Error(`setup timeout ${SETUP_TIMEOUT_MS}ms`)), SETUP_TIMEOUT_MS)),
-      ]);
-      return { gateway: gw, setupMs: Math.round(performance.now() - t) };
-    } catch (e) {
-      lastError = e;
-      console.error(`gateway ${gw.host} failed (${e.message}); rotating…`);
-    }
-  }
-  throw new Error(`all ${order.length} allowlisted gateways failed: ${lastError?.message}`);
-}
-
-// Baseline IP cache (local only, gitignored): most runs then make zero
-// clearnet requests. Contains our own IP — never commit it.
-function fileBaselineCache() {
-  const dir = join(root, '.cache');
-  const file = join(dir, 'baseline.json');
-  return {
-    read() {
-      try { return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null; }
-      catch { return null; }
-    },
-    write(entry) {
-      mkdirSync(dir, { recursive: true });
-      writeFileSync(file, JSON.stringify(entry));
-    },
-  };
-}
+const ICON = { pass: '✅', fail: '⛔', inconclusive: '⚠️' };
 
 async function demo() {
   const { setupMixTunnel, mixFetch } = await import('@nymproject/mix-fetch');
@@ -74,11 +37,15 @@ async function demo() {
   log(`tunnel proof: exit IP ${proof.ip ?? '—'} proven=${proof.proven} (${proof.ms} ms)`);
   if (!proof.proven) {
     log('VERDICT: BLOCK — tunnel not proven, guardian refuses to run (fail-closed).');
+    mkdirSync(join(root, 'evidence'), { recursive: true });
+    writeFileSync(join(root, 'evidence', 'last-run-transcript.txt'), lines.join('\n') + '\n');
     return { verdict: 'BLOCK', transport };
   }
 
   const run = await runGuardian(transport);
-  for (const c of run.checks) log(`${c.ok ? '✅' : '⛔'} ${c.id}: ${JSON.stringify(c.detail)}`);
+  for (const c of run.checks)
+    log(`${ICON[c.status]} ${c.id} [${c.status}]: ${JSON.stringify(c.detail)}`);
+  log(`checks: ${run.checksSummary.pass} pass, ${run.checksSummary.inconclusive} inconclusive, ${run.checksSummary.fail} fail`);
   log(`counts: ${JSON.stringify(run.counts)}`);
   log(`VERDICT: ${run.verdict}`);
 

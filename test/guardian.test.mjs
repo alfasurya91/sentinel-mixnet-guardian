@@ -17,8 +17,12 @@ const abiString = (s) => {
 
 function mockTransport({ exitIp = '203.0.113.9', baselineIp = '198.51.100.4',
                          failFlow = null, reproofExitIp = null,
-                         baselineCache = null, now = undefined } = {}) {
+                         baselineCache = null, now = undefined,
+                         balanceWei = '0xde0b6b3a7640000', // 1 BNB
+                         logs = [{ transactionHash: '0xabc' }],
+                         sourcifyName = 'AgentApeClub', sourcifyMatch = 'exact_match' } = {}) {
   const clearCalls = [];
+  const rpcCalls = [];
   let echoCount = 0;
   const mixFetch = async (url, init) => {
     if (failFlow && url.includes(failFlow)) throw new Error('mixnet boom');
@@ -28,17 +32,23 @@ function mockTransport({ exitIp = '203.0.113.9', baselineIp = '198.51.100.4',
       return res(JSON.stringify({ ip }));
     }
     if (url.includes('bsc-dataseed') || url.includes('48.club')) {
-      const { method } = JSON.parse(init.body);
+      const { method, params } = JSON.parse(init.body);
+      rpcCalls.push({ method, params });
       const result = {
         eth_call: abiString('Agent Ape Club'),
-        eth_getBalance: '0xde0b6b3a7640000', // 1 BNB
-        eth_getLogs: [{ transactionHash: '0xabc' }],
+        eth_getBalance: balanceWei,
+        eth_blockNumber: '0x1000', // 4096
+        eth_getLogs: logs,
         eth_gasPrice: '0x2540be400', // 10 gwei
       }[method];
       if (result === undefined) throw new Error(`unexpected method ${method}`);
       return res(JSON.stringify({ result }));
     }
-    if (url.includes('sourcify')) return res(JSON.stringify({ match: 'exact_match' }));
+    if (url.includes('sourcify')) return res(JSON.stringify({
+      match: sourcifyMatch, chainId: '56',
+      address: '0x31da612e74db1751f0B474b4607493B4fa4d9bd5',
+      compilation: { name: sourcifyName },
+    }));
     if (url.includes('dexscreener')) return res(JSON.stringify({ pairs: [{ priceUsd: '446.09' }] }));
     throw new Error(`unexpected ${url}`);
   };
@@ -47,7 +57,7 @@ function mockTransport({ exitIp = '203.0.113.9', baselineIp = '198.51.100.4',
     mixFetch, clearFetch, baselineCache, now,
     echoUrls: ['https://api.ipify.org?format=json', 'https://api64.ipify.org?format=json'],
   });
-  return { t, clearCalls, echoes: () => echoCount };
+  return { t, clearCalls, rpcCalls, echoes: () => echoCount };
 }
 
 test('pre-proof product flow BLOCKs, zero clearnet', async () => {
@@ -75,7 +85,9 @@ test('happy path: ALLOW, 6/6 product coverage, productClearnet 0', async () => {
   assert.equal(run.checks.find((c) => c.id === 'F2-eth_call').detail.contractName, 'Agent Ape Club');
   assert.equal(run.checks.length, 6);
   assert.equal(run.checks.find((c) => c.id === 'F5-eth_getBalance').detail.balanceBnb, 1);
-  assert.equal(run.checks.find((c) => c.id === 'F6-eth_getLogs').detail.transferLogsLatestBlock, 1);
+  assert.equal(run.checks.find((c) => c.id === 'F6-eth_getLogs').detail.transferLogsInWindow, 1);
+  assert.equal(run.checks.find((c) => c.id === 'F3-sourcify').detail.nameCrossCheck, 'pass');
+  assert.deepEqual(run.checksSummary, { pass: 6, fail: 0, inconclusive: 0, total: 6 });
   assert.equal(run.checks.find((c) => c.id === 'F7-eth_gasPrice').detail.gasPriceGwei, 10);
   assert.equal(run.counts.productClearnet, 0);
   assert.equal(clearCalls.length, 1); // baseline echo only
@@ -115,14 +127,16 @@ test('report renders NOT RUN instead of inventing numbers', () => {
   assert.equal(report.coverage.flowsViaMixnet, 0);
 });
 
-test('continuous re-proof: re-echo before flow 4, proof count 2', async () => {
+test('continuous re-proof: re-echo every 3 product requests, proof count 3', async () => {
   const { t, echoes } = mockTransport();
   await t.baselineEcho();
   await t.proveTunnel();
   const run = await runGuardian(t);
   assert.equal(run.verdict, 'ALLOW');
-  assert.equal(echoes(), 2); // initial proof + 1 re-proof (6 flows, every 3)
-  assert.equal(run.counts.proofs, 2);
+  // 7 guarded requests (F6 = blockNumber + getLogs), re-proof every 3:
+  // initial proof + re-proof before F5 + re-proof before F7.
+  assert.equal(echoes(), 3);
+  assert.equal(run.counts.proofs, 3);
   assert.ok(t.log.some((l) => l.flow === 'F1-echo-reproof' && l.proven));
 });
 
@@ -153,4 +167,54 @@ test('baseline cache: fresh cache = zero clearnet; stale rotates provider', asyn
   assert.equal(r2.cached, false);
   assert.deepEqual(b.clearCalls, ['https://api64.ipify.org?format=json']);
   assert.equal(stored.providerIndex, 1);
+});
+
+test('empty evidence is INCONCLUSIVE, never a pass: zero balance + zero logs', async () => {
+  const { t } = mockTransport({ balanceWei: '0x0', logs: [] });
+  await t.baselineEcho();
+  await t.proveTunnel();
+  const run = await runGuardian(t);
+  assert.equal(run.checks.find((c) => c.id === 'F5-eth_getBalance').status, 'inconclusive');
+  assert.equal(run.checks.find((c) => c.id === 'F6-eth_getLogs').status, 'inconclusive');
+  assert.equal(run.checks.find((c) => c.id === 'F5-eth_getBalance').ok, false);
+  assert.deepEqual(run.checksSummary, { pass: 4, fail: 0, inconclusive: 2, total: 6 });
+  assert.equal(run.verdict, 'INCONCLUSIVE'); // not ALLOW, not BLOCK
+  assert.equal(run.counts.productClearnet, 0);
+  const report = buildReport(run);
+  assert.match(reportMarkdown(report), /2 inconclusive/);
+  assert.match(reportMarkdown(report), /F5-eth_getBalance: \*\*inconclusive\*\*/);
+});
+
+test('Sourcify name cross-check: mismatch is inconclusive, non-exact is fail', async () => {
+  const a = mockTransport({ sourcifyName: 'SomeOtherContract' });
+  await a.t.baselineEcho();
+  await a.t.proveTunnel();
+  const runA = await runGuardian(a.t);
+  const f3a = runA.checks.find((c) => c.id === 'F3-sourcify');
+  assert.equal(f3a.status, 'inconclusive');
+  assert.equal(f3a.detail.nameCrossCheck, 'mismatch');
+  assert.equal(f3a.detail.onchainName, 'Agent Ape Club');
+  assert.equal(runA.verdict, 'INCONCLUSIVE');
+
+  const b = mockTransport({ sourcifyMatch: 'match' });
+  await b.t.baselineEcho();
+  await b.t.proveTunnel();
+  const runB = await runGuardian(b.t);
+  assert.equal(runB.checks.find((c) => c.id === 'F3-sourcify').status, 'fail');
+  assert.equal(runB.verdict, 'BLOCK');
+});
+
+test('F6 queries the latest 200-block window anchored at eth_blockNumber', async () => {
+  const { t, rpcCalls } = mockTransport();
+  await t.baselineEcho();
+  await t.proveTunnel();
+  const run = await runGuardian(t);
+  const logsCall = rpcCalls.find((c) => c.method === 'eth_getLogs');
+  // mock latest block = 4096, window 200 -> from 3897 (0xf39) to 4096 (0x1000)
+  assert.equal(logsCall.params[0].fromBlock, '0xf39');
+  assert.equal(logsCall.params[0].toBlock, '0x1000');
+  const f6 = run.checks.find((c) => c.id === 'F6-eth_getLogs');
+  assert.equal(f6.detail.windowBlocks, 200);
+  assert.equal(f6.detail.fromBlock, 3897);
+  assert.equal(f6.detail.toBlock, 4096);
 });

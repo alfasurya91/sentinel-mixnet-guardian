@@ -8,8 +8,9 @@
 #
 # The guardian never sees keys and never signs. It gates the action on
 # network privacy: if the mixnet tunnel proof (or a continuous re-proof
-# during the checks) fails, verdict is BLOCK and the wrapped command
-# does not run. Note: this gates the *decision*; routing the wallet's
+# during the checks) fails, verdict is BLOCK; if evidence is empty
+# (zero balance / zero logs), verdict is INCONCLUSIVE. Either way the
+# wrapped command does not run — only ALLOW (exit 0) releases it. Note: this gates the *decision*; routing the wallet's
 # own broadcast traffic privately is the wallet transport's job.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -21,6 +22,6 @@ if npm run --silent guard; then
   echo "guardian ALLOW — executing: $*"
   exec "$@"
 else
-  echo "guardian BLOCK — wallet command NOT executed" >&2
+  echo "guardian did not ALLOW (BLOCK or INCONCLUSIVE) — wallet command NOT executed" >&2
   exit 1
 fi

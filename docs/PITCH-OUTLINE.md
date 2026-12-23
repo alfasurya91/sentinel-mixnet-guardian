@@ -18,3 +18,13 @@
 
 Recording checklist: terminal font large, fresh run (not spike logs),
 show `evidence/routing-report.md` at the end, no keys/funds on screen.
+
+
+> **Round-2 correction (23 Dec 2026):** the 22 Dec "ALLOW" above was
+> under the old semantics where zero balance / zero logs counted as
+> passes. Current semantics: empty evidence is INCONCLUSIVE, F3
+> cross-validates Sourcify compilation name vs on-chain name(), F6
+> queries the latest 200 blocks. Latest live verdict is INCONCLUSIVE
+> (4 pass / 2 inconclusive / 0 fail); re-record narration accordingly
+> before submit. Evidence: `evidence/spike-f5f7.md`,
+> `evidence/gated-action-transcript.txt`.

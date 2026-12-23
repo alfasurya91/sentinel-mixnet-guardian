@@ -40,6 +40,11 @@ export function buildReport(run, { generatedAt = new Date().toISOString() } = {}
     },
     proof, // F1 echo proof/re-proof, not product coverage
     flows,
+    // Check outcomes are reported separately from transport coverage:
+    // a flow can travel via mixnet (coverage) while its evidence is
+    // empty (inconclusive). ALLOW requires every check to pass.
+    checks: (run.checks || []).map((c) => ({ id: c.id, status: c.status, detail: c.detail })),
+    checksSummary: run.checksSummary ?? null,
     counts: run.counts,
     bypass: {
       productClearnetRequests: run.counts?.productClearnet ?? null,
@@ -77,6 +82,18 @@ export function reportMarkdown(report) {
     row(report.proof, 'proof, not product'),
     ...report.flows.map((f) => row(f)),
     '',
+    ...(report.checksSummary
+      ? [`Check outcomes: ${report.checksSummary.pass} pass, ` +
+         `${report.checksSummary.inconclusive} inconclusive, ${report.checksSummary.fail} fail ` +
+         `of ${report.checksSummary.total}. Empty evidence (zero balance F5, zero Transfer ` +
+         `logs in the F6 window, Sourcify name cross-check mismatch F3) is ` +
+         `INCONCLUSIVE, never a pass; verdict ALLOW requires every check to pass, and ` +
+         `\`guard\` exits non-zero on INCONCLUSIVE.`,
+         '',
+         ...report.checks.map((c) => `- ${c.id}: **${c.status}**` +
+           (c.detail?.reason ? ` — ${c.detail.reason}` : '')),
+         '']
+      : []),
     'Honest caveats: entry gateway is selected from a 3-gateway community ' +
       'allowlist at setup (starting point rotates across runs) and then pinned ' +
       'for the session; that gateway sees our IP + timing, destinations see the ' +

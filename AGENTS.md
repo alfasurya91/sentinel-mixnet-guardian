@@ -6,14 +6,19 @@ For AI agents / judges verifying this project. No keys, no funds, read-only.
 
 ```bash
 npm install
-npm test        # 10 offline tests: fail-closed, re-proof, baseline cache, report
+npm test        # 13 offline tests: fail-closed, re-proof, baseline cache,
+                # inconclusive-on-empty, name cross-check, report
 npm run demo    # live: tunnel + F1 proof + F2-F7 checks + re-proof + report
 ```
 
-Expected: tests 10/10 pass. Demo prints baseline IP (usually from
-local cache), mixnet exit IP (must differ), F2-F7 check results,
-`productClearnet: 0`, and `VERDICT: ALLOW` — or `BLOCK` if the tunnel
-proof fails (by design; retry, never clearnet fallback).
+Expected: tests 13/13 pass. Demo prints baseline IP (usually from
+local cache), mixnet exit IP (must differ), F2-F7 check results with
+pass/fail/inconclusive status, `productClearnet: 0`, and a verdict:
+`ALLOW` only if every check conclusively passes; `INCONCLUSIVE` if
+evidence is empty (zero balance F5 / zero logs F6 — the default
+watch target's current state); `BLOCK` on any fail or proof failure
+(by design; retry, never clearnet fallback). `guard` exits 0 only
+on ALLOW.
 
 ## Rules
 
