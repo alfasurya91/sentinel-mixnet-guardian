@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build Sentinel Mixnet Guardian pitch video locally.
 Voice: ffmpeg libflite (slt). Visuals: PIL frames piped to ffmpeg.
-All numbers from README.md / evidence/routing-report*.md / last-run.json (22 Dec 2026).
+All numbers from README.md / evidence/routing-report*.md / last-run.json (23 Dec 2026).
 IPs shown masked (last octet) in video; full IPs remain in evidence report.
 """
 import json, math, os, re, subprocess, sys, textwrap
@@ -25,21 +25,21 @@ SECTIONS = [
    tts="B N B Chain wallets and A I agents verify constantly: contract calls, source verification, token prices. By default, all of it goes over clearnet. Anyone watching the destination, or the network, can link holdings, watchlists, and timing back to you. There is no network privacy layer by default. So we built one that cannot be bypassed.",
    visual="Holdings / Watchlist / Timing leak cards stagger in with growing exposure bars."),
  dict(id="solution", label="03 · SOLUTION", title="Fail-closed, by construction",
-   display="Sentinel Mixnet Guardian is a fail-closed guardian for BNB Chain wallets, built for the Nym track. Every product flow — F1 echo, F2 eth_call, F3 Sourcify, F4 price — goes through the Nym mixnet with mix-fetch. There is no clearnet code path for product flows. The only clearnet request is a labelled baseline echo, used to prove the mixnet exit IP is different.",
-   tts="Sentinel Mixnet Guardian is a fail-closed guardian for B N B Chain wallets, built for the Nym track. Every product flow, F one echo, F two eth call, F three Sourcify, F four price, goes through the Nym mixnet with mix fetch. There is no clearnet code path for product flows. The only clearnet request is a labelled baseline echo, used to prove the mixnet exit I P is different.",
-   visual="Architecture: Guardian -> animated Nym mix nodes -> destinations; F1-F4 chips appear."),
- dict(id="demo", label="04 · LIVE DEMO", title="Live run — 22 Dec 2026",
-   display="Here is the live run from 22 December. Baseline IP first. Then the tunnel comes up, and the exit IP is different: proof holds. F2 reads the contract name, Agent Ape Club, over BSC RPC. F3 returns Sourcify exact_match. F4 returns WBNB at $445.29. The counter that matters reads productClearnet: zero. Verdict: ALLOW.",
-   tts="Here is the live run from 22 December. Baseline I P first. Then the tunnel comes up, and the exit I P is different: proof holds. F two reads the contract name, Agent Ape Club, over B S C R P C. F three returns Sourcify exact match. F four returns W B N B at 445 dollars 29. The counter that matters reads product clearnet: zero. Verdict: ALLOW.",
-   visual="Terminal typing the real 22 Dec run lines; ALLOW stamp at the end. IPs masked in video."),
+   display="Sentinel Mixnet Guardian is a fail-closed guardian for BNB Chain wallets, built for the Nym track. Six product flows — eth_call, Sourcify, price, balance, Transfer logs, gas price — go through the Nym mixnet with mix-fetch. F1 echo is proof, not product. There is no clearnet code path for product flows; the baseline IP is cached, and the exit IP is proven, then re-proven every three flows.",
+   tts="Sentinel Mixnet Guardian is a fail-closed guardian for B N B Chain wallets, built for the Nym track. Six product flows, eth call, Sourcify, price, balance, Transfer logs, gas price, go through the Nym mixnet with mix fetch. F one echo is proof, not product. There is no clearnet code path for product flows; the baseline I P is cached, and the exit I P is proven, then re-proven every three flows.",
+   visual="Architecture: Guardian -> animated Nym mix nodes -> destinations; F2-F7 chips appear (F1 = proof)."),
+ dict(id="demo", label="04 · LIVE DEMO", title="Live runs — INCONCLUSIVE, then ALLOW",
+   display="Two live runs. 23 December, default target: baseline from cache, exit IP proven and re-proven, name and Sourcify cross-check pass — but zero balance and zero Transfer logs. Empty evidence is INCONCLUSIVE, never a pass, and the wallet hook refused. 24 December, funded active target APEX: all six checks conclusively pass, productClearnet zero. Verdict: ALLOW — and the hook released a real BSC testnet read, chain 97, exit zero.",
+   tts="Two live runs. 23 December, default target: baseline from cache, exit I P proven and re-proven, name and Sourcify cross-check pass, but zero balance and zero Transfer logs. Empty evidence is inconclusive, never a pass, and the wallet hook refused. 24 December, funded active target APEX: all six checks conclusively pass, product clearnet zero. Verdict: ALLOW, and the hook released a real B S C testnet read, chain ninety seven, exit zero.",
+   visual="Terminal typing the real 24 Dec ALLOW run lines; ALLOW stamp at the end. IPs masked in video."),
  dict(id="failclosed", label="05 · FAIL-CLOSED", title="Break the tunnel? BLOCK.",
    display="Now the differentiator. Break the tunnel, or let the proof time out, and the guardian BLOCKs. In our fail-closed tests, blocked attempts produced zero product clearnet requests, and the agent recovered on the next proven tunnel. Bypass is impossible by construction, not by policy, because there is simply nowhere else for the code to go.",
    tts="Now the differentiator. Break the tunnel, or let the proof time out, and the guardian blocks. In our fail-closed tests, blocked attempts produced zero product clearnet requests, and the agent recovered on the next proven tunnel. Bypass is impossible by construction, not by policy, because there is simply nowhere else for the code to go.",
    visual="Tunnel snaps, red BLOCK stamp scales in, productClearnet counter pinned at 0."),
  dict(id="evidence", label="06 · EVIDENCE", title="Measured, not promised",
-   display="The evidence is measured, not promised. Four of four flows via mixnet. Twenty of twenty stability requests: p50 0.90 seconds, p95 9.11 seconds. Three of three allowlisted gateways produced a different exit IP, and the eth_call result was byte-identical to clearnet, three of three.",
-   tts="The evidence is measured, not promised. Four of four flows via mixnet. Twenty of twenty stability requests: p fifty, zero point nine zero seconds, p ninety five, nine point one one seconds. Three of three allowlisted gateways produced a different exit I P, and the eth call result was byte identical to clearnet, three of three.",
-   visual="Count-up 4/4, 20/20, 3/3; animated p50/p95 latency bars; byte-identical badge."),
+   display="The evidence is measured, not promised, and reproducible: clone it, run the thirteen tests, run the demo, and the evidence files rewrite themselves from your run. Six of six product flows via mixnet. Twenty of twenty stability requests: p50 0.90 seconds, p95 9.11. Three of three gateways, exit IP different, eth_call byte-identical. F5 to F7 spike: five of five each.",
+   tts="The evidence is measured, not promised, and reproducible: clone it, run the thirteen tests, run the demo, and the evidence files rewrite themselves from your run. Six of six product flows via mixnet. Twenty of twenty stability requests: p fifty, zero point nine zero seconds, p ninety five, nine point one one. Three of three gateways, exit I P different, eth call byte identical. F five to F seven spike: five of five each.",
+   visual="Count-up 6/6, 20/20, 3/3; animated p50/p95 latency bars; byte-identical badge."),
  dict(id="caveats", label="07 · CAVEATS + CLOSE", title="Honest caveats",
    display="Honest caveats. The entry gateway is pinned per session, with rotation across three gateways, so it sees our IP and timing. First requests took six to thirteen seconds; warm requests, about 0.6 to 1.1. Proof timed out once in six in the spike rerun, and the agent blocked, as designed. It is read-only: it never signs. Sentinel Mixnet Guardian: privacy you can verify, or it does not run.",
    tts="Honest caveats. The entry gateway is pinned per session, with rotation across three gateways, so it sees our I P and timing. First requests took six to thirteen seconds; warm requests, about zero point six to one point one. Proof timed out once in six in the spike rerun, and the agent blocked, as designed. It is read only: it never signs. Sentinel Mixnet Guardian: privacy you can verify, or it does not run.",
@@ -88,14 +88,16 @@ def ts(x): return f"{int(x//60)}:{int(x%60):02d}"
 lines = ["# Sentinel Mixnet Guardian — Pitch Script", "",
  f"Target ~2:30 · Actual rendered duration **{ts(total)}** ({total:.1f} s) · English · 1280×720",
  "Voice: local ffmpeg libflite (`slt`) in `video/pitch.mp4`; captions burned in, sentence-timed.",
- "Numbers: README.md + `evidence/routing-report.md` + `evidence/routing-report-v0.md` + `evidence/last-run.json` (22 Dec 2026). IPs are masked (last octet) on screen; full IPs stay in the evidence report.",
+ "Numbers: README.md + `evidence/routing-report.md` + `evidence/routing-report-v0.md` + `evidence/last-run.json` + `evidence/spike-f5f7.md` + `evidence/gated-action-transcript.txt` (23 Dec 2026). IPs are masked (last octet) on screen; full IPs stay in the evidence report.",
  "TTS note: the voice input spells out symbols only (eth_call→“eth call”, $445.29→“445 dollars 29”, p50→“p fifty”); narration below is the exact intended wording.", ""]
 for s, st in zip(SECTIONS, starts):
     lines += [f"## {s['label'].title()} — {ts(st)}–{ts(st+s['dur'])}", "",
               f"**On screen:** {s['visual']}", "",
               f"**Narration:** “{s['display']}”", ""]
 lines += ["## Evidence index (every number spoken)", "",
- "- 4/4 flows via mixnet, productClearnet 0, live ALLOW 22 Dec: `evidence/routing-report.md`, `evidence/last-run.json` (F2 “Agent Ape Club”, F3 exact_match, F4 WBNB $445.29).",
+ "- 6/6 product flows via mixnet, productClearnet 0. Default target live INCONCLUSIVE 23 Dec (4P/2I/0F, empty F5/F6, hook refused); funded active APEX target live ALLOW 24 Dec (6P/0I/0F, F5 0.0001 BNB, F6 1 log/200 blocks): `evidence/routing-report.md`, `evidence/last-run.json`, `evidence/last-run-transcript.txt`.",
+ "- Gated hook released BSC testnet read on ALLOW (chainId=97, exit 0, executed 1), machine-generated: `evidence/gated-action-transcript.txt` via `scripts/gated-transcript.mjs`.",
+ "- F5-F7 spike n=5, 5/5 each: `evidence/spike-f5f7.md`.",
  "- 20/20 stability, p50 0.90 s, p95 9.11 s; 3/3 gateways, exit IP differs, eth_call byte-identical 3/3: README measured evidence + `evidence/routing-report-v0.md`.",
  "- Caveats: pinned entry gateway + 3-gateway rotation; first request 6–13 s, warm ~0.6–1.1 s; proof timeout 1/6 → BLOCK; read-only, never signs: README honest limitations.", ""]
 open(os.path.join(ROOT,"docs","PITCH-SCRIPT.md"),"w").write("\n".join(lines))
@@ -154,14 +156,16 @@ def shield(d,cx,cy,s,col=TEAL):
     d.line([(cx-s*0.38,cy),(cx-s*0.08,cy+s*0.34),(cx+s*0.42,cy-s*0.34)],fill=col,width=7,joint="curve")
 
 TERM = [
- ("$ npm run demo", INK),
- ("baseline IP   104.29.194.xxx   (labelled clearnet echo)", MUT),
- ("mixnet exit   85.17.239.xxx    proven: true  [IP differs]", TEAL),
- ("F2 eth_call   name() = \"Agent Ape Club\"        200", INK),
- ("F3 Sourcify   match = exact_match              200", INK),
- ("F4 price      WBNB = $445.29                   200", INK),
- ("counts        mixnet: 4   productClearnet: 0", YEL),
- ("VERDICT: ALLOW", GRN),
+ ("$ WATCH_TARGET=0xC2d2…AAAA npm run demo", INK),
+ ("baseline IP   [local cache, 0 clearnet]", MUT),
+ ("mixnet exit   194.238.24.xxx  proven=true  proofs: 3", TEAL),
+ ("F2 eth_call   name() = \"APEX\"          pass", INK),
+ ("F3 Sourcify   exact_match + name check  pass", INK),
+ ("F4 price      WBNB = $453.69           pass", INK),
+ ("F5 balance    0.0001 BNB               pass", INK),
+ ("F6 logs       1 Transfer / 200 blocks  pass", INK),
+ ("counts        productClearnet: 0   6P / 0I / 0F", YEL),
+ ("VERDICT: ALLOW — hook executed chainId=97", GRN),
 ]
 
 def scene(d, idx, t, dur):
@@ -213,24 +217,24 @@ def scene(d, idx, t, dur):
         d.line([prev,(900,340)],fill=LINE,width=3); packets(d,prev,(900,340),t,3,TEAL,5,0.6)
         node(d,1045,340,270,140,"DESTINATIONS","see exit IP only",TEAL)
         txt(d,(640,150),"NYM MIXNET · mix-fetch",F["bolds"],TEAL,"ma")
-        for i,lab in enumerate(["F1 echo","F2 eth_call","F3 Sourcify","F4 price"]):
-            a=stag(p,0.3+i*0.13); x=110+i*285
-            rr(d,[x,545,x+255,597],26,fill=(8,52,46) if a>0 else PANEL,outline=TEAL,width=2)
-            txt(d,(x+127,559),lab,F["bolds"],INK if a>0.4 else MUT,"ma")
+        for i,lab in enumerate(["F2 eth_call","F3 Sourcify","F4 price","F5 balance","F6 logs","F7 gas"]):
+            a=stag(p,0.3+i*0.09); x=70+i*192
+            rr(d,[x,545,x+178,597],26,fill=(8,52,46) if a>0 else PANEL,outline=TEAL,width=2)
+            txt(d,(x+89,559),lab,F["bolds"],INK if a>0.4 else MUT,"ma")
     elif idx==3:
         rr(d,[90,150,1190,590],18,fill=(6,10,20),outline=LINE,width=3)
         for i,col in enumerate([RED,YEL,GRN]): d.ellipse([118+i*34,172,138+i*34,192],fill=col)
-        txt(d,(640,168),"sentinel — live run, 22 Dec 2026",F["bodys"],MUT,"ma")
+        txt(d,(640,168),"sentinel — live ALLOW run, 24 Dec 2026",F["bodys"],MUT,"ma")
         # typing: reveal lines by progress, chars within current line
         total_chars=sum(len(l[0]) for l in TERM)
         shown=int(ease(min(1,p/0.92))*total_chars); acc=0
         for i,(line,col) in enumerate(TERM):
-            y=225+i*46
+            y=215+i*38
             if shown<=acc: break
             part=line[:shown-acc]
-            f=F["monob"] if i in (0,6,7) else F["mono"]
-            if i==7 and p>0.9:
-                rr(d,[120,y-6,560,y+42],10,fill=(8,60,38),outline=GRN,width=2)
+            f=F["monob"] if i in (0,8,9) else F["mono"]
+            if i==9 and p>0.9:
+                rr(d,[120,y-6,820,y+42],10,fill=(8,60,38),outline=GRN,width=2)
             txt(d,(130,y),part,f,col)
             if shown-acc < len(line) and int(t*2)%2==0:
                 cx=130+tw(d,part,f); d.rectangle([cx+4,y+4,cx+16,y+30],fill=TEAL)
@@ -252,7 +256,7 @@ def scene(d, idx, t, dur):
         txt(d,(1050,470),"no clearnet fallback",F["bold"],MUT,"ma")
         txt(d,(640,150),"bypass impossible by construction",F["bolds"],RED,"ma")
     elif idx==5:
-        stats=[("4/4","flows via mixnet",4),("20/20","stability requests",20),("3/3","gateways · exit IP differs",3)]
+        stats=[("6/6","product flows via mixnet",6),("20/20","stability requests",20),("3/3","gateways · exit IP differs",3)]
         for i,(num,lab,top) in enumerate(stats):
             a=stag(p,0.05+i*0.18); x=70+i*400
             rr(d,[x,175,x+360,360],20,fill=PANEL,outline=TEAL,width=3)

@@ -1,11 +1,11 @@
 {
-  "verdict": "INCONCLUSIVE",
-  "target": "0x31da612e74db1751f0B474b4607493B4fa4d9bd5",
+  "verdict": "ALLOW",
+  "target": "0xC2d2DfBf9A7F27138Ee32b9a4C17a2E5233aAAAA",
   "tunnel": {
     "proven": true,
-    "clearnetBaselineIp": "104.29.200.238",
+    "clearnetBaselineIp": "2a04:4e41:50:5a8c::b88d:5a8c",
     "baselineSource": "cache",
-    "mixnetExitIp": "185.246.188.208",
+    "mixnetExitIp": "194.238.24.35",
     "proofs": 3
   },
   "checks": [
@@ -14,9 +14,9 @@
       "status": "pass",
       "ok": true,
       "detail": {
-        "ms": 5191,
+        "ms": 15754,
         "status": 200,
-        "contractName": "Agent Ape Club"
+        "contractName": "APEX"
       }
     },
     {
@@ -24,11 +24,11 @@
       "status": "pass",
       "ok": true,
       "detail": {
-        "ms": 6613,
+        "ms": 6856,
         "status": 200,
         "match": "exact_match",
-        "sourcifyName": "AgentApeClub",
-        "onchainName": "Agent Ape Club",
+        "sourcifyName": "APEX",
+        "onchainName": "APEX",
         "nameCrossCheck": "pass",
         "identityOk": true
       }
@@ -38,35 +38,33 @@
       "status": "pass",
       "ok": true,
       "detail": {
-        "ms": 5963,
+        "ms": 7926,
         "status": 200,
-        "wbnbUsd": "451.38"
+        "wbnbUsd": "453.69"
       }
     },
     {
       "id": "F5-eth_getBalance",
-      "status": "inconclusive",
-      "ok": false,
+      "status": "pass",
+      "ok": true,
       "detail": {
-        "ms": 817,
+        "ms": 760,
         "status": 200,
-        "balanceWei": "0",
-        "balanceBnb": 0,
-        "reason": "zero balance: empty evidence, not a pass"
+        "balanceWei": "100000000000000",
+        "balanceBnb": 0.0001
       }
     },
     {
       "id": "F6-eth_getLogs",
-      "status": "inconclusive",
-      "ok": false,
+      "status": "pass",
+      "ok": true,
       "detail": {
-        "ms": 847,
+        "ms": 1138,
         "status": 200,
-        "transferLogsInWindow": 0,
+        "transferLogsInWindow": 1,
         "windowBlocks": 200,
-        "fromBlock": 140984697,
-        "toBlock": 140984896,
-        "reason": "zero Transfer logs in latest 200 blocks: weak evidence, not a pass"
+        "fromBlock": 141142586,
+        "toBlock": 141142785
       }
     },
     {
@@ -74,7 +72,7 @@
       "status": "pass",
       "ok": true,
       "detail": {
-        "ms": 833,
+        "ms": 599,
         "status": 200,
         "gasPriceWei": "50000000",
         "gasPriceGwei": 0.05
@@ -82,9 +80,9 @@
     }
   ],
   "checksSummary": {
-    "pass": 4,
+    "pass": 6,
     "fail": 0,
-    "inconclusive": 2,
+    "inconclusive": 0,
     "total": 6
   },
   "counts": {
@@ -100,79 +98,79 @@
       "flow": "F1-echo-baseline",
       "transport": "baseline-cache",
       "ms": 0,
-      "ip": "104.29.200.238",
-      "cachedAgeMs": 16667548
+      "ip": "2a04:4e41:50:5a8c::b88d:5a8c",
+      "cachedAgeMs": 89136
     },
     {
       "flow": "F1-echo-proof",
       "transport": "mixnet",
-      "ms": 7375,
+      "ms": 9266,
       "status": 200,
-      "ip": "185.246.188.208",
+      "ip": "194.238.24.35",
       "proven": true
     },
     {
       "flow": "F2-eth_call",
       "transport": "mixnet",
-      "ms": 5191,
+      "ms": 15754,
       "status": 200,
       "bytes": 230
     },
     {
       "flow": "F3-sourcify",
       "transport": "mixnet",
-      "ms": 6613,
+      "ms": 6856,
       "status": 200,
-      "bytes": 455
+      "bytes": 459
     },
     {
       "flow": "F4-price",
       "transport": "mixnet",
-      "ms": 5963,
+      "ms": 7926,
       "status": 200,
-      "bytes": 1762
+      "bytes": 1736
     },
     {
       "flow": "F1-echo-reproof",
       "transport": "mixnet",
-      "ms": 654,
+      "ms": 634,
       "status": 200,
-      "ip": "185.246.188.208",
+      "ip": "194.238.24.35",
       "proven": true
     },
     {
       "flow": "F5-eth_getBalance",
       "transport": "mixnet",
-      "ms": 817,
+      "ms": 760,
       "status": 200,
-      "bytes": 39
+      "bytes": 50
     },
     {
       "flow": "F6-blockNumber",
       "transport": "mixnet",
-      "ms": 6877,
+      "ms": 13453,
       "status": 200,
       "bytes": 46
     },
     {
       "flow": "F6-eth_getLogs",
       "transport": "mixnet",
-      "ms": 847,
+      "ms": 1138,
       "status": 200,
-      "bytes": 37
+      "bytes": 672
     },
     {
       "flow": "F1-echo-reproof",
       "transport": "mixnet",
-      "ms": 697,
+      "ms": 816,
       "status": 200,
-      "ip": "185.246.188.208",
+      "ip": "194.238.24.35",
       "proven": true
     },
     {
       "flow": "F7-eth_gasPrice",
       "transport": "mixnet",
-      "ms": 833,
+      "ms": 599,
       "status": 200,
       "bytes": 45
     }

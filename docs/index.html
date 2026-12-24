@@ -299,7 +299,8 @@
       <p class="lede">If the tunnel cannot be proven or a check fails, the guardian
         <span class="blk">BLOCKs</span>. If evidence is empty, it verdicts
         <strong>INCONCLUSIVE</strong> and the wallet hook still refuses. ALLOW is earned only
-        when every check conclusively passes.</p>
+        when every check conclusively passes — demonstrated live 24 Dec against a funded, active
+        target (below), where the hook released a real BSC testnet read.</p>
       <div class="hero-cta">
         <a class="btn primary" href="#run">Run the guardian</a>
         <a class="btn ghost" href="#evidence">See the measured evidence</a>
@@ -307,29 +308,29 @@
       <p class="hero-note">Read-only verification agent. No keys, no funds — it never signs or sends a transaction.</p>
     </div>
 
-    <div class="terminal" aria-label="Latest live run, 23 December 2026">
+    <div class="terminal" aria-label="Latest live run, 24 December 2026, verdict ALLOW">
       <div class="term-head">
         <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span>npm run demo — live run · 23 Dec 2026</span>
-        <span class="verdict-big">INCONCLUSIVE</span>
+        <span>WATCH_TARGET=0xC2d2…AAAA npm run demo — live · 24 Dec 2026</span>
+        <span class="verdict-big">ALLOW</span>
       </div>
       <div class="term-body">
         <div class="ip-swap">
-          <div class="ip-box"><div class="lbl">Baseline (local cache)</div><div class="ip">104.29.200.238</div></div>
+          <div class="ip-box"><div class="lbl">Baseline (local cache)</div><div class="ip">2a04:4e41:…:5a8c</div></div>
           <div class="ip-arrow" aria-hidden="true">→</div>
-          <div class="ip-box exit"><div class="lbl">Mixnet exit</div><div class="ip">185.246.188.208</div></div>
+          <div class="ip-box exit"><div class="lbl">Mixnet exit</div><div class="ip">194.238.24.35</div></div>
         </div>
         <div class="row"><span class="k">tunnel proof</span><span class="v"><span class="ok">proven ×3</span> · exit ≠ baseline · re-proof every 3 requests</span></div>
-        <div class="row"><span class="k">F2 eth_call</span><span class="v"><span class="ok">pass</span> · name() = <span class="amber">"Agent Ape Club"</span> · 5,191 ms</span></div>
-        <div class="row"><span class="k">F3 Sourcify</span><span class="v"><span class="ok">pass</span> · exact_match + name cross-check ✓ · 6,613 ms</span></div>
-        <div class="row"><span class="k">F4 price</span><span class="v"><span class="ok">pass</span> · WBNB <span class="amber">$451.38</span> · 5,963 ms</span></div>
-        <div class="row"><span class="k">F5 getBalance</span><span class="v"><span class="amber">inconclusive</span> · 0 BNB = empty evidence · 817 ms</span></div>
-        <div class="row"><span class="k">F6 getLogs</span><span class="v"><span class="amber">inconclusive</span> · 0 Transfer logs / 200 blocks · 847 ms</span></div>
-        <div class="row"><span class="k">F7 gasPrice</span><span class="v"><span class="ok">pass</span> · 0.05 gwei · 833 ms</span></div>
+        <div class="row"><span class="k">F2 eth_call</span><span class="v"><span class="ok">pass</span> · name() = <span class="amber">"APEX"</span> · 15,754 ms</span></div>
+        <div class="row"><span class="k">F3 Sourcify</span><span class="v"><span class="ok">pass</span> · exact_match + name cross-check ✓ · 6,856 ms</span></div>
+        <div class="row"><span class="k">F4 price</span><span class="v"><span class="ok">pass</span> · WBNB <span class="amber">$453.69</span> · 7,926 ms</span></div>
+        <div class="row"><span class="k">F5 getBalance</span><span class="v"><span class="ok">pass</span> · 0.0001 BNB &gt; 0 · 760 ms</span></div>
+        <div class="row"><span class="k">F6 getLogs</span><span class="v"><span class="ok">pass</span> · 1 Transfer log / 200 blocks · 1,138 ms</span></div>
+        <div class="row"><span class="k">F7 gasPrice</span><span class="v"><span class="ok">pass</span> · 0.05 gwei · 599 ms</span></div>
         <div class="row"><span class="k">productClearnet</span><span class="v"><span class="ok">0</span> requests</span></div>
-        <div class="row"><span class="k">watch target</span><span class="v" title="0x31da612e74db1751f0B474b4607493B4fa4d9bd5">0x31da…9bd5</span></div>
+        <div class="row"><span class="k">watch target</span><span class="v" title="0xC2d2DfBf9A7F27138Ee32b9a4C17a2E5233aAAAA">APEX 0xC2d2…AAAA</span></div>
       </div>
-      <div class="term-foot">4 pass / 2 inconclusive / 0 fail — empty evidence never earns ALLOW, so the wallet hook refused a real BSC testnet read (<span class="mono">evidence/gated-action-transcript.txt</span>). Source: <span class="mono">evidence/routing-report.md</span> + <span class="mono">evidence/last-run.json</span>.</div>
+      <div class="term-foot">6 pass / 0 inconclusive / 0 fail — funded, active target, so ALLOW was earned and the wallet hook released a real BSC testnet read (chainId=97, exit 0, machine-generated <span class="mono">evidence/gated-action-transcript.txt</span>). Default target (Agent Ape Club, 0 BNB, 0 recent logs) still verdicts INCONCLUSIVE and the hook refuses — empty evidence never earns ALLOW. Source: <span class="mono">evidence/routing-report.md</span> + <span class="mono">evidence/last-run.json</span>.</div>
     </div>
   </div>
 
@@ -444,8 +445,9 @@
           block with <strong style="color:var(--text)">no clearnet retry</strong>, and recovery after a
           block — <code>productClearnet: 0</code> throughout. 13 offline tests pin these invariants,
           including inconclusive-on-empty (<code>npm test</code>). Live against the default target the
-          verdict is currently INCONCLUSIVE (0 BNB, 0 recent logs) — ALLOW is demonstrated in tests,
-          not yet live against this target.</p>
+          verdict is INCONCLUSIVE (0 BNB, 0 recent logs) and the hook refuses; against a funded,
+          active target (APEX, 24 Dec) all six checks passed live, verdict ALLOW, and the hook
+          released a BSC testnet read (exit 0).</p>
       </div>
     </div>
   </section>
@@ -628,20 +630,20 @@
 
     <div class="tbl-wrap" style="margin-top:16px">
       <table>
-        <caption>Routing report — latest live run, 23 Dec 2026 · verdict INCONCLUSIVE (4 pass / 2 inconclusive / 0 fail)
-          <span class="cap-sub">Tunnel proof ×3 (initial + re-proofs): baseline <span class="mono">104.29.200.238</span> (cache, 0 clearnet) → mixnet exit <span class="mono">185.246.188.208</span>. Coverage 6/6 product flows via mixnet, product clearnet 0, bypass detected: false. Empty F5/F6 evidence ⇒ INCONCLUSIVE, hook refused a BSC testnet read. (<span class="mono">evidence/routing-report.md</span>)</span>
+        <caption>Routing report — latest live run, 24 Dec 2026 · verdict ALLOW (6 pass / 0 inconclusive / 0 fail, funded active target APEX)
+          <span class="cap-sub">Tunnel proof ×3 (initial + re-proofs): baseline <span class="mono">2a04:4e41:50:5a8c::b88d:5a8c</span> (cache, 0 clearnet) → mixnet exit <span class="mono">194.238.24.35</span>. Coverage 6/6 product flows via mixnet, product clearnet 0. All checks conclusive ⇒ ALLOW, hook released a BSC testnet read (chainId=97, exit 0). Default target run 23 Dec was INCONCLUSIVE 4P/2I/0F (empty F5/F6), hook refused. (<span class="mono">evidence/routing-report.md</span>)</span>
         </caption>
         <thead>
           <tr><th>Flow</th><th>Result</th><th class="num">Latency</th><th>Blocked</th></tr>
         </thead>
         <tbody>
-          <tr><td><span class="flow-id">F1</span> echo proof ×3</td><td>exit IP proven ≠ baseline (initial + re-proofs)</td><td class="num">7,375 ms initial</td><td><span class="pill grey">0</span></td></tr>
-          <tr><td><span class="flow-id">F2</span> eth_call</td><td>pass · name() = “Agent Ape Club”</td><td class="num">5,191 ms</td><td><span class="pill grey">0</span></td></tr>
-          <tr><td><span class="flow-id">F3</span> Sourcify</td><td>pass · exact_match + name cross-check</td><td class="num">6,613 ms</td><td><span class="pill grey">0</span></td></tr>
-          <tr><td><span class="flow-id">F4</span> price</td><td>pass · WBNB $451.38</td><td class="num">5,963 ms</td><td><span class="pill grey">0</span></td></tr>
-          <tr><td><span class="flow-id">F5</span> getBalance</td><td>inconclusive · 0 BNB (empty evidence)</td><td class="num">817 ms</td><td><span class="pill grey">0</span></td></tr>
-          <tr><td><span class="flow-id">F6</span> getLogs</td><td>inconclusive · 0 Transfer logs / 200 blocks</td><td class="num">847 ms</td><td><span class="pill grey">0</span></td></tr>
-          <tr><td><span class="flow-id">F7</span> gasPrice</td><td>pass · 0.05 gwei</td><td class="num">833 ms</td><td><span class="pill grey">0</span></td></tr>
+          <tr><td><span class="flow-id">F1</span> echo proof ×3</td><td>exit IP proven ≠ baseline (initial + re-proofs)</td><td class="num">9,266 ms initial</td><td><span class="pill grey">0</span></td></tr>
+          <tr><td><span class="flow-id">F2</span> eth_call</td><td>pass · name() = “APEX”</td><td class="num">15,754 ms</td><td><span class="pill grey">0</span></td></tr>
+          <tr><td><span class="flow-id">F3</span> Sourcify</td><td>pass · exact_match + name cross-check</td><td class="num">6,856 ms</td><td><span class="pill grey">0</span></td></tr>
+          <tr><td><span class="flow-id">F4</span> price</td><td>pass · WBNB $453.69</td><td class="num">7,926 ms</td><td><span class="pill grey">0</span></td></tr>
+          <tr><td><span class="flow-id">F5</span> getBalance</td><td>pass · 0.0001 BNB &gt; 0</td><td class="num">760 ms</td><td><span class="pill grey">0</span></td></tr>
+          <tr><td><span class="flow-id">F6</span> getLogs</td><td>pass · 1 Transfer log / 200 blocks</td><td class="num">1,138 ms</td><td><span class="pill grey">0</span></td></tr>
+          <tr><td><span class="flow-id">F7</span> gasPrice</td><td>pass · 0.05 gwei</td><td class="num">599 ms</td><td><span class="pill grey">0</span></td></tr>
         </tbody>
       </table>
       <div class="tbl-note">Single cold run (n=1 per flow) — first-request latencies. Warm spike 23 Dec (n=5, <span class="mono">evidence/spike-f5f7.md</span>): F5 p50 898 ms, F6 p50 997 ms, F7 p50 939 ms, all 5/5 via mixnet, every run INCONCLUSIVE 4P/2I/0F.</div>
@@ -674,12 +676,15 @@
         every 3 flows, revoking proof on failure.</p>
     </div>
     <div class="caveat">
-      <h3>Empty evidence is inconclusive — including right now</h3>
+      <h3>Empty evidence is inconclusive — default target, right now</h3>
       <p>The default watch target holds <strong>0 BNB</strong> and had <strong>0 Transfer logs</strong>
-        in the latest 200 blocks, so F5/F6 are inconclusive and the live verdict is
-        <strong>INCONCLUSIVE</strong>, not ALLOW. The wallet hook refused a real BSC testnet read on
-        that verdict (<span class="mono">evidence/gated-action-transcript.txt</span>). ALLOW is
-        demonstrated in offline tests; a funded, active target is needed for a live ALLOW.</p>
+        in the latest 200 blocks, so its verdict is <strong>INCONCLUSIVE</strong>, not ALLOW, and the
+        wallet hook refuses on it. ALLOW is not assumed: it was earned live 24 Dec only against a
+        funded, active target (APEX: 0.0001 BNB, Transfer log in window, Sourcify exact_match +
+        name cross-check), releasing a BSC testnet read
+        (<span class="mono">evidence/gated-action-transcript.txt</span>, machine-generated).
+        Activity windows decay — re-running the funded target later may verdict INCONCLUSIVE
+        again if its logs age out of the 200-block window. That is the semantics working.</p>
     </div>
     <div class="caveat">
       <h3>Read-only, by design</h3>

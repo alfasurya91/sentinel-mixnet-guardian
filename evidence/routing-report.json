@@ -1,12 +1,12 @@
 {
   "kind": "sentinel-routing-report",
-  "generatedAt": "2026-12-23T07:29:17.323Z",
-  "verdict": "INCONCLUSIVE",
+  "generatedAt": "2026-12-24T03:14:06.616Z",
+  "verdict": "ALLOW",
   "tunnel": {
     "proven": true,
-    "clearnetBaselineIp": "104.29.200.238",
+    "clearnetBaselineIp": "2a04:4e41:50:5a8c::b88d:5a8c",
     "baselineSource": "cache",
-    "mixnetExitIp": "185.246.188.208",
+    "mixnetExitIp": "194.238.24.35",
     "proofs": 3
   },
   "coverage": {
@@ -21,10 +21,10 @@
     "mixnetSuccess": 3,
     "blocked": 0,
     "latencyMs": {
-      "min": 654,
-      "p50": 697,
-      "p95": 7375,
-      "max": 7375,
+      "min": 634,
+      "p50": 816,
+      "p95": 9266,
+      "max": 9266,
       "n": 3
     }
   },
@@ -35,10 +35,10 @@
       "mixnetSuccess": 1,
       "blocked": 0,
       "latencyMs": {
-        "min": 5191,
-        "p50": 5191,
-        "p95": 5191,
-        "max": 5191,
+        "min": 15754,
+        "p50": 15754,
+        "p95": 15754,
+        "max": 15754,
         "n": 1
       }
     },
@@ -48,10 +48,10 @@
       "mixnetSuccess": 1,
       "blocked": 0,
       "latencyMs": {
-        "min": 6613,
-        "p50": 6613,
-        "p95": 6613,
-        "max": 6613,
+        "min": 6856,
+        "p50": 6856,
+        "p95": 6856,
+        "max": 6856,
         "n": 1
       }
     },
@@ -61,10 +61,10 @@
       "mixnetSuccess": 1,
       "blocked": 0,
       "latencyMs": {
-        "min": 5963,
-        "p50": 5963,
-        "p95": 5963,
-        "max": 5963,
+        "min": 7926,
+        "p50": 7926,
+        "p95": 7926,
+        "max": 7926,
         "n": 1
       }
     },
@@ -74,10 +74,10 @@
       "mixnetSuccess": 1,
       "blocked": 0,
       "latencyMs": {
-        "min": 817,
-        "p50": 817,
-        "p95": 817,
-        "max": 817,
+        "min": 760,
+        "p50": 760,
+        "p95": 760,
+        "max": 760,
         "n": 1
       }
     },
@@ -87,10 +87,10 @@
       "mixnetSuccess": 1,
       "blocked": 0,
       "latencyMs": {
-        "min": 847,
-        "p50": 847,
-        "p95": 847,
-        "max": 847,
+        "min": 1138,
+        "p50": 1138,
+        "p95": 1138,
+        "max": 1138,
         "n": 1
       }
     },
@@ -100,10 +100,10 @@
       "mixnetSuccess": 1,
       "blocked": 0,
       "latencyMs": {
-        "min": 833,
-        "p50": 833,
-        "p95": 833,
-        "max": 833,
+        "min": 599,
+        "p50": 599,
+        "p95": 599,
+        "max": 599,
         "n": 1
       }
     }
@@ -113,20 +113,20 @@
       "id": "F2-eth_call",
       "status": "pass",
       "detail": {
-        "ms": 5191,
+        "ms": 15754,
         "status": 200,
-        "contractName": "Agent Ape Club"
+        "contractName": "APEX"
       }
     },
     {
       "id": "F3-sourcify",
       "status": "pass",
       "detail": {
-        "ms": 6613,
+        "ms": 6856,
         "status": 200,
         "match": "exact_match",
-        "sourcifyName": "AgentApeClub",
-        "onchainName": "Agent Ape Club",
+        "sourcifyName": "APEX",
+        "onchainName": "APEX",
         "nameCrossCheck": "pass",
         "identityOk": true
       }
@@ -135,40 +135,38 @@
       "id": "F4-price",
       "status": "pass",
       "detail": {
-        "ms": 5963,
+        "ms": 7926,
         "status": 200,
-        "wbnbUsd": "451.38"
+        "wbnbUsd": "453.69"
       }
     },
     {
       "id": "F5-eth_getBalance",
-      "status": "inconclusive",
+      "status": "pass",
       "detail": {
-        "ms": 817,
+        "ms": 760,
         "status": 200,
-        "balanceWei": "0",
-        "balanceBnb": 0,
-        "reason": "zero balance: empty evidence, not a pass"
+        "balanceWei": "100000000000000",
+        "balanceBnb": 0.0001
       }
     },
     {
       "id": "F6-eth_getLogs",
-      "status": "inconclusive",
+      "status": "pass",
       "detail": {
-        "ms": 847,
+        "ms": 1138,
         "status": 200,
-        "transferLogsInWindow": 0,
+        "transferLogsInWindow": 1,
         "windowBlocks": 200,
-        "fromBlock": 140984697,
-        "toBlock": 140984896,
-        "reason": "zero Transfer logs in latest 200 blocks: weak evidence, not a pass"
+        "fromBlock": 141142586,
+        "toBlock": 141142785
       }
     },
     {
       "id": "F7-eth_gasPrice",
       "status": "pass",
       "detail": {
-        "ms": 833,
+        "ms": 599,
         "status": 200,
         "gasPriceWei": "50000000",
         "gasPriceGwei": 0.05
@@ -176,9 +174,9 @@
     }
   ],
   "checksSummary": {
-    "pass": 4,
+    "pass": 6,
     "fail": 0,
-    "inconclusive": 2,
+    "inconclusive": 0,
     "total": 6
   },
   "counts": {
