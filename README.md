@@ -148,8 +148,9 @@ is the semantics working, not a regression.
 
 - Repo: https://github.com/alfasurya91/sentinel-mixnet-guardian
 - Dashboard: https://alfasurya91.github.io/sentinel-mixnet-guardian/
-- Pitch video: rendered locally (`video/build_pitch.py` in repo; the
-  mp4 itself is **not** in this repo — hosted link added at submit)
+- Pitch video (160s): https://github.com/alfasurya91/sentinel-mixnet-guardian/releases/download/pitch-v1/pitch.mp4
+  (release page: https://github.com/alfasurya91/sentinel-mixnet-guardian/releases/tag/pitch-v1;
+  rendered by `video/build_pitch.py` in repo)
 - X thread draft: `docs/X-POST-DRAFT.md` · Pitch script: `docs/PITCH-SCRIPT.md`
 
 ## Layout
