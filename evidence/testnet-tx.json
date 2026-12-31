@@ -1,0 +1,27 @@
+{
+  "generatedAt": "2026-12-31T09:12:46.975Z",
+  "chain": "BSC testnet",
+  "chainId": 97,
+  "from": "0x2d301ec240FFeD03008c40Ca6285986F5410258c",
+  "to": "0x2d301ec240FFeD03008c40Ca6285986F5410258c",
+  "valueWei": "0",
+  "nonce": 0,
+  "hash": "0x2e9987eaace5a09d77785b5b6f41b4161fbf228ecdcc2e0da985e68390fab95d",
+  "receipt": {
+    "status": "0x1",
+    "blockNumber": 151658850,
+    "gasUsed": 21000
+  },
+  "broadcastTransport": "Nym mixnet via GuardedTransport (exit IP proven before broadcast)",
+  "exitIp": "77.90.35.20",
+  "gateway": "node-10.privacymeow.fyi",
+  "explorer": "https://testnet.bscscan.com/tx/0x2e9987eaace5a09d77785b5b6f41b4161fbf228ecdcc2e0da985e68390fab95d",
+  "counts": {
+    "mixnet": 8,
+    "baselineClearnet": 0,
+    "baselineCache": 1,
+    "productClearnet": 0,
+    "blocked": 0,
+    "proofs": 2
+  }
+}
