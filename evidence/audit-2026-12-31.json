@@ -1,0 +1,485 @@
+{
+  "generatedAt": "2026-12-31T04:34:11.425Z",
+  "startedAt": "2026-12-31T04:32:46.728Z",
+  "note": "Audit evidence run 31 Dec 2026. Separate from 24 Dec ALLOW evidence (evidence/last-run.json), which is preserved unchanged.",
+  "gateway": "nym-exit.nl-4.silentriver.foo",
+  "setupMs": 11230,
+  "baseline": {
+    "ip": "104.29.194.191",
+    "cached": true
+  },
+  "proof": {
+    "exitIp": "94.198.100.244",
+    "proven": true,
+    "ms": 5764
+  },
+  "counts": {
+    "mixnet": 34,
+    "baselineClearnet": 0,
+    "baselineCache": 1,
+    "productClearnet": 0,
+    "blocked": 2,
+    "proofs": 9
+  },
+  "egressObservation": {
+    "method": "ss -tnp state established, polled every 250ms for this process during mixnet flows",
+    "honestLimit": "Socket-level observation, not packet capture (tcpdump not installed on this VM). VM egress goes via a proxy, so remote endpoints are proxy/gateway endpoints, not final destinations. Short-lived connections between polls could be missed.",
+    "distinctRemotes": [
+      {
+        "peer": "[fd8b:4f84:7d32:99::1]:3128",
+        "firstSeen": "2026-12-31T04:33:03.917Z"
+      }
+    ],
+    "destinationIps": {
+      "bsc-dataseed.bnbchain.org": [
+        "198.18.124.71"
+      ],
+      "sourcify.dev": [
+        "198.18.124.72"
+      ],
+      "api.dexscreener.com": [
+        "198.18.124.73"
+      ],
+      "rpc-bsc.48.club": [
+        "198.18.124.74"
+      ],
+      "bsc-testnet-rpc.publicnode.com": [
+        "198.18.124.75"
+      ],
+      "opbnb-testnet-rpc.publicnode.com": [
+        "198.18.124.77"
+      ]
+    },
+    "directDestinationHits": []
+  },
+  "latency": [
+    {
+      "flow": "F2-eth_call",
+      "url": "https://bsc-dataseed.bnbchain.org",
+      "mixnetMs": [
+        6555,
+        462,
+        598
+      ],
+      "directMs": [
+        900,
+        74,
+        77
+      ],
+      "mixnetMedian": 598,
+      "mixnetP95": 6555,
+      "directMedian": 77,
+      "directP95": 900
+    },
+    {
+      "flow": "F3-sourcify",
+      "url": "https://sourcify.dev/server/v2/contract/56/0x31da612e74db1751f0B474b4607493B4fa4d9bd5?fields=compilation",
+      "mixnetMs": [
+        5453,
+        719,
+        836
+      ],
+      "directMs": [
+        944,
+        774,
+        68
+      ],
+      "mixnetMedian": 836,
+      "mixnetP95": 5453,
+      "directMedian": 774,
+      "directP95": 944
+    },
+    {
+      "flow": "F4-price",
+      "url": "https://api.dexscreener.com/latest/dex/pairs/bsc/0x172fcd41e0913e95784454622d1c3724f546f849",
+      "mixnetMs": [
+        6032,
+        853,
+        864
+      ],
+      "directMs": [
+        1081,
+        466,
+        472
+      ],
+      "mixnetMedian": 864,
+      "mixnetP95": 6032,
+      "directMedian": 472,
+      "directP95": 1081
+    },
+    {
+      "flow": "F5-eth_getBalance",
+      "url": "https://bsc-dataseed.bnbchain.org",
+      "mixnetMs": [
+        696,
+        742,
+        686
+      ],
+      "directMs": [
+        85,
+        77,
+        81
+      ],
+      "mixnetMedian": 696,
+      "mixnetP95": 742,
+      "directMedian": 81,
+      "directP95": 85
+    },
+    {
+      "flow": "F6-eth_getLogs",
+      "url": "https://rpc-bsc.48.club",
+      "mixnetMs": [
+        5596,
+        929,
+        686
+      ],
+      "directMs": [
+        723,
+        723,
+        47
+      ],
+      "mixnetMedian": 929,
+      "mixnetP95": 5596,
+      "directMedian": 723,
+      "directP95": 723
+    },
+    {
+      "flow": "F7-eth_gasPrice",
+      "url": "https://bsc-dataseed.bnbchain.org",
+      "mixnetMs": [
+        575,
+        608,
+        678
+      ],
+      "directMs": [
+        87,
+        81,
+        74
+      ],
+      "mixnetMedian": 608,
+      "mixnetP95": 678,
+      "directMedian": 81,
+      "directP95": 87
+    }
+  ],
+  "extraChains": [
+    {
+      "name": "BSC testnet",
+      "expectedChainId": 97,
+      "rpc": "https://bsc-testnet-rpc.publicnode.com",
+      "eth_chainId": "0x61",
+      "eth_chainIdMs": 10477,
+      "eth_chainIdAttempts": 1,
+      "eth_blockNumber": "0x9099075",
+      "eth_blockNumberMs": 582,
+      "eth_blockNumberAttempts": 1,
+      "eth_gasPrice": "0x5f5e100",
+      "eth_gasPriceMs": 814,
+      "eth_gasPriceAttempts": 1,
+      "chainIdOk": true
+    },
+    {
+      "name": "opBNB testnet",
+      "expectedChainId": 5611,
+      "rpc": "https://opbnb-testnet-rpc.publicnode.com",
+      "eth_chainId": "0x15eb",
+      "eth_chainIdMs": 5736,
+      "eth_chainIdAttempts": 1,
+      "eth_blockNumber": "0xe46ed2b",
+      "eth_blockNumberMs": 844,
+      "eth_blockNumberAttempts": 1,
+      "eth_gasPrice": "0xf4240",
+      "eth_gasPriceMs": 774,
+      "eth_gasPriceAttempts": 1,
+      "chainIdOk": true
+    }
+  ],
+  "testnetWallet": {
+    "address": "0x2d301ec240FFeD03008c40Ca6285986F5410258c",
+    "chain": "BSC testnet (97)",
+    "balanceWei": "0",
+    "balanceTbnb": 0
+  },
+  "controls": [
+    {
+      "name": "unproven transport",
+      "result": "BLOCKED: BLOCK control-unproven: tunnel not proven (fail-closed, no clearnet fallback)"
+    },
+    {
+      "name": "revoked proof",
+      "result": "BLOCKED: BLOCK control-revoked: tunnel not proven (fail-closed, no clearnet fallback)"
+    },
+    {
+      "name": "direct unguarded RPC fetch (negative control)",
+      "result": "succeeded HTTP 200 in 844ms — this is the leak path the guard removes"
+    }
+  ],
+  "transportLog": [
+    {
+      "flow": "F1-echo-baseline",
+      "transport": "baseline-cache",
+      "ms": 0,
+      "ip": "104.29.194.191",
+      "cachedAgeMs": 939467
+    },
+    {
+      "flow": "F1-echo-proof",
+      "transport": "mixnet",
+      "ms": 5764,
+      "status": 200,
+      "ip": "94.198.100.244",
+      "proven": true
+    },
+    {
+      "flow": "F2-eth_call",
+      "transport": "mixnet",
+      "ms": 6555,
+      "status": 200,
+      "bytes": 230
+    },
+    {
+      "flow": "F2-eth_call",
+      "transport": "mixnet",
+      "ms": 462,
+      "status": 200,
+      "bytes": 230
+    },
+    {
+      "flow": "F2-eth_call",
+      "transport": "mixnet",
+      "ms": 598,
+      "status": 200,
+      "bytes": 230
+    },
+    {
+      "flow": "F1-echo-reproof",
+      "transport": "mixnet",
+      "ms": 685,
+      "status": 200,
+      "ip": "94.198.100.244",
+      "proven": true
+    },
+    {
+      "flow": "F3-sourcify",
+      "transport": "mixnet",
+      "ms": 5453,
+      "status": 200,
+      "bytes": 455
+    },
+    {
+      "flow": "F3-sourcify",
+      "transport": "mixnet",
+      "ms": 719,
+      "status": 200,
+      "bytes": 455
+    },
+    {
+      "flow": "F3-sourcify",
+      "transport": "mixnet",
+      "ms": 836,
+      "status": 200,
+      "bytes": 455
+    },
+    {
+      "flow": "F1-echo-reproof",
+      "transport": "mixnet",
+      "ms": 706,
+      "status": 200,
+      "ip": "94.198.100.244",
+      "proven": true
+    },
+    {
+      "flow": "F4-price",
+      "transport": "mixnet",
+      "ms": 6032,
+      "status": 200,
+      "bytes": 1760
+    },
+    {
+      "flow": "F4-price",
+      "transport": "mixnet",
+      "ms": 853,
+      "status": 200,
+      "bytes": 1760
+    },
+    {
+      "flow": "F4-price",
+      "transport": "mixnet",
+      "ms": 864,
+      "status": 200,
+      "bytes": 1760
+    },
+    {
+      "flow": "F1-echo-reproof",
+      "transport": "mixnet",
+      "ms": 939,
+      "status": 200,
+      "ip": "94.198.100.244",
+      "proven": true
+    },
+    {
+      "flow": "F5-eth_getBalance",
+      "transport": "mixnet",
+      "ms": 696,
+      "status": 200,
+      "bytes": 39
+    },
+    {
+      "flow": "F5-eth_getBalance",
+      "transport": "mixnet",
+      "ms": 742,
+      "status": 200,
+      "bytes": 39
+    },
+    {
+      "flow": "F5-eth_getBalance",
+      "transport": "mixnet",
+      "ms": 686,
+      "status": 200,
+      "bytes": 39
+    },
+    {
+      "flow": "F1-echo-reproof",
+      "transport": "mixnet",
+      "ms": 865,
+      "status": 200,
+      "ip": "94.198.100.244",
+      "proven": true
+    },
+    {
+      "flow": "F6-eth_getLogs",
+      "transport": "mixnet",
+      "ms": 5596,
+      "status": 200,
+      "bytes": 46
+    },
+    {
+      "flow": "F6-eth_getLogs",
+      "transport": "mixnet",
+      "ms": 929,
+      "status": 200,
+      "bytes": 46
+    },
+    {
+      "flow": "F6-eth_getLogs",
+      "transport": "mixnet",
+      "ms": 686,
+      "status": 200,
+      "bytes": 46
+    },
+    {
+      "flow": "F1-echo-reproof",
+      "transport": "mixnet",
+      "ms": 735,
+      "status": 200,
+      "ip": "94.198.100.244",
+      "proven": true
+    },
+    {
+      "flow": "F7-eth_gasPrice",
+      "transport": "mixnet",
+      "ms": 575,
+      "status": 200,
+      "bytes": 45
+    },
+    {
+      "flow": "F7-eth_gasPrice",
+      "transport": "mixnet",
+      "ms": 608,
+      "status": 200,
+      "bytes": 45
+    },
+    {
+      "flow": "F7-eth_gasPrice",
+      "transport": "mixnet",
+      "ms": 678,
+      "status": 200,
+      "bytes": 45
+    },
+    {
+      "flow": "F1-echo-reproof",
+      "transport": "mixnet",
+      "ms": 578,
+      "status": 200,
+      "ip": "94.198.100.244",
+      "proven": true
+    },
+    {
+      "flow": "BSC testnet-eth_chainId",
+      "transport": "mixnet",
+      "ms": 10477,
+      "status": 200,
+      "bytes": 41
+    },
+    {
+      "flow": "BSC testnet-eth_blockNumber",
+      "transport": "mixnet",
+      "ms": 582,
+      "status": 200,
+      "bytes": 46
+    },
+    {
+      "flow": "BSC testnet-eth_gasPrice",
+      "transport": "mixnet",
+      "ms": 814,
+      "status": 200,
+      "bytes": 45
+    },
+    {
+      "flow": "F1-echo-reproof",
+      "transport": "mixnet",
+      "ms": 985,
+      "status": 200,
+      "ip": "94.198.100.244",
+      "proven": true
+    },
+    {
+      "flow": "opBNB testnet-eth_chainId",
+      "transport": "mixnet",
+      "ms": 5736,
+      "status": 200,
+      "bytes": 43
+    },
+    {
+      "flow": "opBNB testnet-eth_blockNumber",
+      "transport": "mixnet",
+      "ms": 844,
+      "status": 200,
+      "bytes": 46
+    },
+    {
+      "flow": "opBNB testnet-eth_gasPrice",
+      "transport": "mixnet",
+      "ms": 774,
+      "status": 200,
+      "bytes": 44
+    },
+    {
+      "flow": "F1-echo-reproof",
+      "transport": "mixnet",
+      "ms": 691,
+      "status": 200,
+      "ip": "94.198.100.244",
+      "proven": true
+    },
+    {
+      "flow": "testnet-balance",
+      "transport": "mixnet",
+      "ms": 608,
+      "status": 200,
+      "bytes": 40
+    },
+    {
+      "flow": "proof-revoked",
+      "transport": "blocked",
+      "ms": 0,
+      "error": "audit control"
+    },
+    {
+      "flow": "control-revoked",
+      "transport": "blocked",
+      "ms": 0,
+      "error": "BLOCK: tunnel not proven (fail-closed, no clearnet fallback)"
+    }
+  ]
+}
